@@ -2,148 +2,215 @@
 <html lang="az">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Dodge & Survive</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;}
-body{background:#111;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden;font-family:'Rajdhani',sans-serif;touch-action:none;}
-#gw{position:relative;width:360px;height:640px;overflow:hidden;border-radius:22px;box-shadow:0 0 60px rgba(80,80,255,0.25);}
-canvas{display:block;border-radius:22px;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;touch-action:none;}
+body{display:flex;justify-content:center;align-items:center;font-family:'Rajdhani',sans-serif;}
+#gw{position:relative;overflow:hidden;background:#000;}
+canvas{display:block;width:100%;height:100%;}
 
 /* HUD */
-#hud{position:absolute;top:0;left:0;right:0;pointer-events:none;}
-#hudTop{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0;}
-#levelBadge{background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.18);border-radius:14px;padding:3px 10px;font-size:11px;color:rgba(255,255,255,0.65);letter-spacing:2px;}
-#scoreWrap{text-align:center;}
-#score{font-family:'Bebas Neue',sans-serif;font-size:50px;color:#fff;line-height:1;text-shadow:0 0 18px rgba(255,255,255,0.4);transition:transform 0.08s;}
-#bestTxt{font-size:10px;color:rgba(255,255,255,0.28);letter-spacing:2px;margin-top:-2px;}
-#coinBadge{background:rgba(255,204,0,0.12);border:1px solid rgba(255,204,0,0.3);border-radius:14px;padding:3px 10px;font-size:11px;color:#ffcc00;letter-spacing:1px;cursor:pointer;pointer-events:all;}
-#comboDisp{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:17px;color:#ffcc00;opacity:0;transition:opacity 0.25s;text-shadow:0 0 10px #ffcc00;letter-spacing:2px;margin-top:2px;}
+#hud{position:absolute;top:0;left:0;right:0;pointer-events:none;z-index:10;}
+#hudTop{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 12px 0;}
+#levelBadge{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:3px 9px;font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:2px;white-space:nowrap;}
+#scoreWrap{text-align:center;flex:1;margin:0 6px;}
+#score{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,8vw,52px);color:#fff;line-height:1;text-shadow:0 0 16px rgba(255,255,255,0.4);transition:transform 0.08s;}
+#bestTxt{font-size:9px;color:rgba(255,255,255,0.28);letter-spacing:2px;}
+#coinBadge{background:rgba(255,204,0,0.12);border:1px solid rgba(255,204,0,0.35);border-radius:12px;padding:3px 9px;font-size:11px;color:#ffcc00;cursor:pointer;pointer-events:all;white-space:nowrap;}
+#comboDisp{text-align:center;font-family:'Bebas Neue',sans-serif;font-size:16px;color:#ffcc00;opacity:0;transition:opacity 0.25s;text-shadow:0 0 10px #ffcc00;letter-spacing:2px;padding-top:2px;}
 
 /* BOTTOM HUD */
-#hudBot{position:absolute;bottom:0;left:0;right:0;pointer-events:all;padding:0 14px 12px;}
-#livesRow{display:flex;justify-content:center;gap:8px;margin-bottom:6px;}
-.heart{font-size:20px;transition:transform 0.2s;}
+#hudBot{position:absolute;bottom:0;left:0;right:0;pointer-events:all;padding:0 12px 10px;z-index:10;}
+#livesRow{display:flex;justify-content:center;gap:7px;margin-bottom:5px;}
+.heart{font-size:18px;}
 .heart.lost{filter:grayscale(1) opacity(0.2);}
 .heart.pop{animation:hpop 0.35s;}
 @keyframes hpop{0%,100%{transform:scale(1)}50%{transform:scale(1.8)}}
-#streakRow{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
-#streakLbl{font-size:9px;color:rgba(255,160,0,0.6);letter-spacing:2px;white-space:nowrap;}
+#streakRow{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+#streakLbl{font-size:8px;color:rgba(255,160,0,0.6);letter-spacing:2px;white-space:nowrap;}
 #streakBar{flex:1;height:3px;background:rgba(255,255,255,0.07);border-radius:3px;}
-#streakFill{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,#ff6600,#ffcc00);box-shadow:0 0 5px rgba(255,150,0,0.7);transition:width 0.25s;}
-#streakBonus{font-size:9px;color:rgba(255,200,0,0.5);letter-spacing:1px;white-space:nowrap;}
-#weaponRow{display:flex;justify-content:center;gap:7px;}
-.wbtn{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.15);border-radius:10px;padding:4px 7px;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:40px;transition:border-color 0.15s,background 0.15s;}
-.wbtn.active{border-color:#ffcc00;background:rgba(255,204,0,0.16);box-shadow:0 0 8px rgba(255,204,0,0.3);}
-.wcount{font-size:9px;color:#ffcc00;font-weight:700;line-height:1.1;}
-#powerFlash{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:22px;pointer-events:none;opacity:0;transition:opacity 0.12s;}
-#vignette{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:22px;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.5) 100%);}
+#streakFill{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,#ff6600,#ffcc00);transition:width 0.25s;}
+#weaponRow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;}
+.wbtn{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.15);border-radius:9px;padding:3px 6px;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:36px;}
+.wbtn.active{border-color:#ffcc00;background:rgba(255,204,0,0.18);}
+.wcount{font-size:8px;color:#ffcc00;font-weight:700;line-height:1.1;}
+
+#powerFlash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 0.12s;z-index:5;}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.55) 100%);z-index:4;}
 
 /* SCREENS */
-.screen{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22px;pointer-events:all;}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:all;z-index:20;overflow-y:auto;}
 #startScreen{background:linear-gradient(170deg,#060618 0%,#14000e 100%);}
-#gameOverScreen{background:rgba(3,0,8,0.97);display:none;backdrop-filter:blur(10px);}
-#shopScreen{background:rgba(3,0,8,0.98);display:none;backdrop-filter:blur(10px);}
-#livesScreen{background:rgba(3,0,8,0.98);display:none;backdrop-filter:blur(10px);}
-#langScreen{background:rgba(3,0,8,0.99);display:none;backdrop-filter:blur(10px);}
-#coinShopScreen{background:rgba(3,0,8,0.98);display:none;backdrop-filter:blur(10px);}
-#cdScreen{position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;border-radius:22px;pointer-events:none;background:rgba(0,0,0,0.8);}
-#cdNum{font-family:'Bebas Neue',sans-serif;font-size:128px;color:#fff;text-shadow:0 0 60px rgba(120,120,255,0.9);animation:cdPop 0.75s ease-out;}
+#gameOverScreen{background:rgba(3,0,8,0.97);display:none;backdrop-filter:blur(8px);}
+#shopScreen{background:rgba(3,0,8,0.98);display:none;backdrop-filter:blur(8px);}
+#livesScreen{background:rgba(3,0,8,0.98);display:none;backdrop-filter:blur(8px);}
+#langScreen{background:rgba(3,0,8,0.99);display:none;backdrop-filter:blur(8px);}
+#coinShopScreen{background:rgba(3,0,8,0.98);display:none;backdrop-filter:blur(8px);}
+#cdScreen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(0,0,0,0.75);z-index:25;}
+#cdNum{font-family:'Bebas Neue',sans-serif;font-size:clamp(90px,22vw,130px);color:#fff;text-shadow:0 0 60px rgba(120,120,255,0.9);animation:cdPop 0.75s ease-out;}
 @keyframes cdPop{0%{transform:scale(2.8);opacity:0}100%{transform:scale(1);opacity:1}}
 
-/* START */
-.gtitle{font-family:'Bebas Neue',sans-serif;font-size:60px;color:#fff;line-height:0.88;text-align:center;text-shadow:0 0 36px rgba(100,120,255,0.9);animation:gtp 2s ease-in-out infinite;}
-.gsubt{font-size:11px;letter-spacing:4px;color:rgba(140,140,255,0.55);margin-top:8px;text-transform:uppercase;}
-@keyframes gtp{0%,100%{text-shadow:0 0 36px rgba(100,120,255,0.8)}50%{text-shadow:0 0 70px rgba(100,120,255,1),0 0 110px rgba(100,120,255,0.4)}}
-.statsRow{display:flex;gap:10px;margin:14px 0;}
-.sbox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);border-radius:11px;padding:9px 14px;text-align:center;}
-.sval{font-family:'Bebas Neue',sans-serif;font-size:26px;color:#fff;}
+/* LANG BUTTON */
+.langBtn{position:absolute;top:12px;right:12px;font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:1px;cursor:pointer;pointer-events:all;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:4px 9px;z-index:30;}
+
+/* START SCREEN */
+.gtitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,12vw,62px);color:#fff;line-height:0.88;text-align:center;text-shadow:0 0 36px rgba(100,120,255,0.9);animation:gtp 2s ease-in-out infinite;margin-top:8px;}
+.gsubt{font-size:10px;letter-spacing:4px;color:rgba(140,140,255,0.55);margin-top:7px;text-transform:uppercase;text-align:center;padding:0 16px;}
+@keyframes gtp{0%,100%{text-shadow:0 0 36px rgba(100,120,255,0.8)}50%{text-shadow:0 0 70px rgba(100,120,255,1)}}
+.statsRow{display:flex;gap:8px;margin:12px 0;}
+.sbox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:8px 12px;text-align:center;}
+.sval{font-family:'Bebas Neue',sans-serif;font-size:24px;color:#fff;}
 .slbl{font-size:8px;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;}
-.bigBtn{color:#fff;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:4px;border:none;padding:14px 58px;border-radius:50px;cursor:pointer;animation:bbp 1.5s ease-in-out infinite;}
+.bigBtn{color:#fff;font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;border:none;padding:13px 52px;border-radius:50px;cursor:pointer;animation:bbp 1.5s ease-in-out infinite;}
 .bigBtn.play{background:linear-gradient(135deg,#4455ff,#9900ee);box-shadow:0 7px 28px rgba(80,0,220,0.55);}
-@keyframes bbp{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes bbp{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .bigBtn.retry{background:linear-gradient(135deg,#ff2244,#ee0066);box-shadow:0 7px 28px rgba(220,0,80,0.55);}
-.smBtn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.13);color:rgba(255,255,255,0.6);font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:2px;border-radius:28px;padding:8px 22px;cursor:pointer;margin-top:7px;}
-.hint{font-size:10px;color:rgba(255,255,255,0.18);letter-spacing:1px;margin-top:10px;text-align:center;padding:0 20px;}
+.smBtn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.13);color:rgba(255,255,255,0.6);font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:2px;border-radius:26px;padding:8px 20px;cursor:pointer;margin-top:6px;}
+.hint{font-size:9px;color:rgba(255,255,255,0.18);letter-spacing:1px;margin-top:9px;text-align:center;padding:0 20px;}
 
 /* GAME OVER */
-.goTitle{font-family:'Bebas Neue',sans-serif;font-size:68px;color:#ff2244;text-shadow:0 0 36px rgba(255,34,68,0.85);animation:goshk 0.5s ease;}
+.goTitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(50px,14vw,70px);color:#ff2244;text-shadow:0 0 36px rgba(255,34,68,0.85);animation:goshk 0.5s ease;}
 @keyframes goshk{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-.scoreCard{background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);border-radius:15px;padding:13px 36px;margin:10px 0;text-align:center;width:230px;}
+.scoreCard{background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:12px 32px;margin:8px 0;text-align:center;min-width:200px;}
 .scLbl{font-size:9px;letter-spacing:4px;color:rgba(255,255,255,0.28);text-transform:uppercase;}
-.scVal{font-family:'Bebas Neue',sans-serif;font-size:52px;color:#fff;line-height:1.1;}
+.scVal{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,10vw,52px);color:#fff;line-height:1.1;}
 .scBest{font-size:11px;color:#ffcc00;letter-spacing:2px;}
-.motTxt{font-size:12px;color:rgba(255,255,255,0.38);margin-bottom:9px;text-align:center;padding:0 18px;font-style:italic;line-height:1.4;}
-.btnRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+.motTxt{font-size:11px;color:rgba(255,255,255,0.38);margin-bottom:8px;text-align:center;padding:0 16px;font-style:italic;line-height:1.4;}
+.btnRow{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:5px;}
 
 /* SHOP */
-.shopTitle{font-family:'Bebas Neue',sans-serif;font-size:44px;color:#ffcc00;text-shadow:0 0 22px rgba(255,204,0,0.65);margin-bottom:2px;}
-.shopCoinLbl{font-size:12px;color:rgba(255,204,0,0.65);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
-.addCoinBtn{background:rgba(255,204,0,0.15);border:1px solid rgba(255,204,0,0.4);color:#ffcc00;font-size:11px;font-family:'Rajdhani',sans-serif;border-radius:20px;padding:3px 10px;cursor:pointer;}
-.shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px;width:100%;max-width:336px;max-height:320px;overflow-y:auto;}
-.shopGrid::-webkit-scrollbar{width:3px;}
-.shopGrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:3px;}
-.sItem{background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:10px 7px;text-align:center;cursor:pointer;transition:background 0.12s;}
-.sItem:active{background:rgba(255,255,255,0.12);}
-.sItem .ie{font-size:24px;display:block;margin-bottom:2px;}
-.sItem .inm{font-family:'Bebas Neue',sans-serif;font-size:14px;color:#fff;letter-spacing:1px;}
-.sItem .idc{font-size:9px;color:rgba(255,255,255,0.32);margin:2px 0;}
-.sItem .ipr{font-family:'Bebas Neue',sans-serif;font-size:15px;color:#ffcc00;}
+.shopTitle{font-family:'Bebas Neue',sans-serif;font-size:38px;color:#ffcc00;text-shadow:0 0 22px rgba(255,204,0,0.6);margin-bottom:2px;}
+.shopCoinLbl{font-size:12px;color:rgba(255,204,0,0.65);margin-bottom:7px;display:flex;align-items:center;gap:7px;}
+.addCoinBtn{background:rgba(255,204,0,0.15);border:1px solid rgba(255,204,0,0.4);color:#ffcc00;font-size:10px;font-family:'Rajdhani',sans-serif;border-radius:18px;padding:3px 9px;cursor:pointer;}
+.shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 10px;width:100%;max-width:330px;max-height:55vh;overflow-y:auto;}
+.shopGrid::-webkit-scrollbar{width:2px;}
+.shopGrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px;}
+.sItem{background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);border-radius:11px;padding:9px 6px;text-align:center;cursor:pointer;transition:background 0.12s;}
+.sItem:active{background:rgba(255,255,255,0.13);}
+.sItem .ie{font-size:22px;display:block;margin-bottom:2px;}
+.sItem .inm{font-family:'Bebas Neue',sans-serif;font-size:13px;color:#fff;letter-spacing:1px;}
+.sItem .idc{font-size:8px;color:rgba(255,255,255,0.32);margin:1px 0;}
+.sItem .ipr{font-family:'Bebas Neue',sans-serif;font-size:14px;color:#ffcc00;}
 .sItem .ist{font-size:8px;color:rgba(255,204,0,0.45);}
-.closeBtn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.11);color:rgba(255,255,255,0.5);font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:2px;border-radius:28px;padding:7px 20px;cursor:pointer;margin-top:9px;}
+.closeBtn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.11);color:rgba(255,255,255,0.5);font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:2px;border-radius:26px;padding:7px 18px;cursor:pointer;margin-top:8px;flex-shrink:0;}
 
 /* LIVES */
-.lvTitle{font-family:'Bebas Neue',sans-serif;font-size:40px;color:#ff4466;text-shadow:0 0 18px rgba(255,68,102,0.7);margin-bottom:5px;}
-.lvOpt{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:12px 16px;margin:5px 0;cursor:pointer;display:flex;align-items:center;gap:11px;width:262px;transition:background 0.12s;}
+.lvTitle{font-family:'Bebas Neue',sans-serif;font-size:36px;color:#ff4466;text-shadow:0 0 18px rgba(255,68,102,0.7);margin-bottom:4px;}
+.lvOpt{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:11px 14px;margin:4px 0;cursor:pointer;display:flex;align-items:center;gap:10px;width:250px;transition:background 0.12s;}
 .lvOpt:active{background:rgba(255,255,255,0.13);}
-.lvOpt .le{font-size:24px;}
-.lvOpt .ln{font-family:'Bebas Neue',sans-serif;font-size:16px;color:#fff;letter-spacing:1px;}
+.lvOpt .le{font-size:22px;}
+.lvOpt .ln{font-family:'Bebas Neue',sans-serif;font-size:15px;color:#fff;letter-spacing:1px;}
 .lvOpt .ld{font-size:9px;color:rgba(255,255,255,0.32);}
-.lvOpt .lp{font-family:'Bebas Neue',sans-serif;font-size:16px;color:#ffcc00;margin-left:auto;}
+.lvOpt .lp{font-family:'Bebas Neue',sans-serif;font-size:15px;color:#ffcc00;margin-left:auto;}
 
-/* LANGUAGE SCREEN */
-.langTitle{font-family:'Bebas Neue',sans-serif;font-size:42px;color:#fff;text-shadow:0 0 24px rgba(100,120,255,0.7);margin-bottom:6px;}
-.langSubt{font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:3px;margin-bottom:18px;}
-.langOpt{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:11px 20px;margin:5px 0;cursor:pointer;display:flex;align-items:center;gap:14px;width:250px;transition:background 0.12s;}
+/* LANG */
+.langTitle{font-family:'Bebas Neue',sans-serif;font-size:38px;color:#fff;text-shadow:0 0 24px rgba(100,120,255,0.7);margin-bottom:4px;}
+.langSubt{font-size:10px;color:rgba(255,255,255,0.28);letter-spacing:3px;margin-bottom:14px;}
+.langOpt{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 18px;margin:4px 0;cursor:pointer;display:flex;align-items:center;gap:12px;width:238px;transition:background 0.12s;}
 .langOpt:active,.langOpt.sel{background:rgba(100,120,255,0.2);border-color:rgba(100,120,255,0.6);}
-.langOpt .lf{font-size:26px;}
-.langOpt .ltxt .lname{font-family:'Bebas Neue',sans-serif;font-size:18px;color:#fff;letter-spacing:1px;}
-.langOpt .ltxt .lnat{font-size:10px;color:rgba(255,255,255,0.35);}
-.langBtn{font-size:9px;color:rgba(255,255,255,0.25);letter-spacing:2px;position:absolute;top:14px;right:14px;cursor:pointer;pointer-events:all;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:4px 10px;}
+.langOpt .lf{font-size:24px;}
+.langOpt .ltxt .lname{font-family:'Bebas Neue',sans-serif;font-size:17px;color:#fff;letter-spacing:1px;}
+.langOpt .ltxt .lnat{font-size:9px;color:rgba(255,255,255,0.35);}
 
 /* COIN SHOP */
-.coinShopTitle{font-family:'Bebas Neue',sans-serif;font-size:42px;color:#ffcc00;text-shadow:0 0 22px rgba(255,204,0,0.65);margin-bottom:4px;}
-.coinOpt{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:12px 16px;margin:5px 0;cursor:pointer;display:flex;align-items:center;gap:12px;width:270px;transition:background 0.12s;}
+.coinShopTitle{font-family:'Bebas Neue',sans-serif;font-size:38px;color:#ffcc00;text-shadow:0 0 22px rgba(255,204,0,0.6);margin-bottom:4px;}
+.coinOpt{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:11px 14px;margin:4px 0;cursor:pointer;display:flex;align-items:center;gap:11px;width:258px;transition:background 0.12s;}
 .coinOpt:active{background:rgba(255,255,255,0.13);}
-.coinOpt .co{font-size:26px;}
-.coinOpt .cn{font-family:'Bebas Neue',sans-serif;font-size:17px;color:#fff;letter-spacing:1px;}
+.coinOpt .co{font-size:24px;}
+.coinOpt .cn{font-family:'Bebas Neue',sans-serif;font-size:16px;color:#fff;letter-spacing:1px;}
 .coinOpt .cd{font-size:9px;color:rgba(255,255,255,0.32);}
-.coinOpt .cp{font-family:'Bebas Neue',sans-serif;font-size:17px;color:#ffcc00;margin-left:auto;}
+.coinOpt .cp{font-family:'Bebas Neue',sans-serif;font-size:16px;color:#ffcc00;margin-left:auto;}
 
 /* FLOAT */
-.ft{position:absolute;font-family:'Bebas Neue',sans-serif;font-size:17px;pointer-events:none;animation:ftup 0.85s ease-out forwards;z-index:99;white-space:nowrap;}
-@keyframes ftup{0%{transform:translateY(0) scale(1);opacity:1}30%{transform:translateY(-15px) scale(1.1);opacity:1}100%{transform:translateY(-55px) scale(0.9);opacity:0}}
-#weapTip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',sans-serif;font-size:18px;color:#fff;letter-spacing:3px;pointer-events:none;opacity:0;transition:opacity 0.2s;text-align:center;text-shadow:0 0 16px rgba(255,255,255,0.5);width:240px;line-height:1.3;}
+.ft{position:absolute;font-family:'Bebas Neue',sans-serif;font-size:16px;pointer-events:none;animation:ftup 0.85s ease-out forwards;z-index:99;white-space:nowrap;}
+@keyframes ftup{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-50px) scale(0.9);opacity:0}}
+#weapTip{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);font-family:'Bebas Neue',sans-serif;font-size:15px;color:#fff;pointer-events:none;opacity:0;transition:opacity 0.2s;text-align:center;text-shadow:0 0 14px rgba(255,255,255,0.5);width:200px;line-height:1.3;z-index:15;}
+
+/* WEAPONS GUIDE */
+#weapGuideScreen{background:rgba(3,0,8,0.99);display:none;backdrop-filter:blur(8px);}
+.wgTitle{font-family:'Bebas Neue',sans-serif;font-size:36px;color:#00ffee;text-shadow:0 0 20px rgba(0,255,238,0.6);margin-bottom:3px;}
+.wgSubt{font-size:9px;color:rgba(255,255,255,0.25);letter-spacing:3px;margin-bottom:12px;}
+.wgList{width:100%;max-width:320px;padding:0 12px;max-height:58vh;overflow-y:auto;}
+.wgList::-webkit-scrollbar{width:2px;}
+.wgList::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px;}
+.wgCard{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:10px 14px;margin-bottom:7px;display:flex;align-items:flex-start;gap:12px;}
+.wgCard.unlocked{border-color:rgba(255,255,255,0.14);}
+.wgCard.locked{opacity:0.45;}
+.wgEmoji{font-size:26px;flex-shrink:0;line-height:1;}
+.wgInfo{flex:1;}
+.wgName{font-family:'Bebas Neue',sans-serif;font-size:16px;color:#fff;letter-spacing:1px;line-height:1;}
+.wgDesc{font-size:10px;color:rgba(255,255,255,0.45);margin-top:2px;line-height:1.35;}
+.wgHow{font-size:9px;color:rgba(255,200,0,0.6);margin-top:3px;font-style:italic;}
+.wgStock{font-family:'Bebas Neue',sans-serif;font-size:13px;flex-shrink:0;margin-left:auto;padding-left:8px;}
+.wgStock.has{color:#44ff88;}
+.wgStock.none{color:rgba(255,255,255,0.18);}
+
+/* PRIZE SCREEN */
+#prizeScreen{background:rgba(3,0,8,0.99);display:none;backdrop-filter:blur(8px);}
+.prizeHeader{text-align:center;padding:0 16px;}
+.prizeCrown{font-size:44px;margin-bottom:4px;animation:crownBob 2s ease-in-out infinite;}
+@keyframes crownBob{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.08) rotate(3deg)}}
+.prizeMainTitle{font-family:'Bebas Neue',sans-serif;font-size:38px;color:#ffcc00;text-shadow:0 0 24px rgba(255,204,0,0.8);line-height:1;}
+.prizeSubt{font-size:9px;color:rgba(255,255,255,0.28);letter-spacing:3px;margin-bottom:12px;text-transform:uppercase;}
+.prizeCard{background:linear-gradient(135deg,rgba(255,204,0,0.1),rgba(255,100,0,0.08));border:1px solid rgba(255,204,0,0.35);border-radius:14px;padding:14px 18px;margin:4px 0;width:270px;text-align:center;}
+.prizeCardTitle{font-family:'Bebas Neue',sans-serif;font-size:13px;color:rgba(255,204,0,0.6);letter-spacing:3px;margin-bottom:4px;}
+.prizeAmt{font-family:'Bebas Neue',sans-serif;font-size:42px;color:#ffcc00;line-height:1;text-shadow:0 0 18px rgba(255,204,0,0.7);}
+.prizeAmt span{font-size:18px;color:rgba(255,204,0,0.6);}
+.prizeNote{font-size:9px;color:rgba(255,255,255,0.3);margin-top:4px;line-height:1.4;}
+.prizeRules{width:270px;margin:8px 0;}
+.prizeRule{display:flex;align-items:flex-start;gap:9px;padding:7px 10px;background:rgba(255,255,255,0.03);border-radius:9px;margin-bottom:5px;}
+.pruleNum{font-family:'Bebas Neue',sans-serif;font-size:18px;color:rgba(255,204,0,0.5);flex-shrink:0;line-height:1;}
+.pruleTxt{font-size:10px;color:rgba(255,255,255,0.4);line-height:1.4;}
+.pruleTxt b{color:rgba(255,255,255,0.7);}
+.prizeTimer{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:8px 16px;text-align:center;margin-top:6px;width:270px;}
+.ptLabel{font-size:8px;color:rgba(255,255,255,0.28);letter-spacing:3px;margin-bottom:3px;}
+.ptTime{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:4px;}
+.prizeMyScore{background:rgba(255,204,0,0.08);border:1px solid rgba(255,204,0,0.2);border-radius:10px;padding:8px 16px;text-align:center;margin-top:6px;width:270px;}
+.pmsLabel{font-size:8px;color:rgba(255,204,0,0.5);letter-spacing:2px;}
+.pmsVal{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#ffcc00;}
+
+/* LEADERBOARD */
+#lbScreen{background:rgba(3,0,8,0.99);display:none;backdrop-filter:blur(8px);}
+.lbTitle{font-family:'Bebas Neue',sans-serif;font-size:34px;color:#ffcc00;text-shadow:0 0 20px rgba(255,204,0,0.7);margin-bottom:4px;}
+.lbTabs{display:flex;gap:5px;margin-bottom:8px;}
+.lbTab{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.45);font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:1px;border-radius:18px;padding:5px 11px;cursor:pointer;transition:all 0.15s;}
+.lbTab.active{background:rgba(255,204,0,0.18);border-color:rgba(255,204,0,0.5);color:#ffcc00;}
+.lbMyRow{background:rgba(255,204,0,0.08);border:1px solid rgba(255,204,0,0.25);border-radius:10px;padding:7px 12px;margin-bottom:7px;display:flex;align-items:center;gap:9px;width:280px;}
+.lbMyRank{font-family:'Bebas Neue',sans-serif;font-size:20px;color:#ffcc00;min-width:32px;}
+.lbMyName{font-size:13px;color:#fff;flex:1;font-family:'Rajdhani',sans-serif;}
+.lbMyScore{font-family:'Bebas Neue',sans-serif;font-size:17px;color:#ffcc00;}
+.lbList{width:100%;max-width:300px;max-height:44vh;overflow-y:auto;padding:0 8px;}
+.lbList::-webkit-scrollbar{width:2px;}
+.lbList::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:2px;}
+.lbRow{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:8px;margin-bottom:3px;background:rgba(255,255,255,0.03);}
+.lbRow.top1{background:linear-gradient(90deg,rgba(255,204,0,0.15),rgba(255,100,0,0.08));border:1px solid rgba(255,204,0,0.3);}
+.lbRow.top2{background:rgba(192,192,192,0.07);border:1px solid rgba(192,192,192,0.18);}
+.lbRow.top3{background:rgba(205,127,50,0.07);border:1px solid rgba(205,127,50,0.18);}
+.lbRow.me{background:rgba(255,204,0,0.06);border:1px solid rgba(255,204,0,0.15);}
+.lbRank{font-family:'Bebas Neue',sans-serif;font-size:15px;min-width:26px;text-align:center;}
+.lbName{font-size:12px;color:rgba(255,255,255,0.72);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Rajdhani',sans-serif;}
+.lbScore{font-family:'Bebas Neue',sans-serif;font-size:15px;color:#ffcc00;}
+.lbLoading{text-align:center;color:rgba(255,255,255,0.28);font-size:11px;letter-spacing:2px;padding:18px;}
+.lbNameWrap{display:flex;flex-direction:column;align-items:center;margin-bottom:6px;}
+.lbNameInput{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:8px 14px;font-family:'Rajdhani',sans-serif;font-size:15px;color:#fff;width:210px;text-align:center;outline:none;margin-bottom:6px;}
+.lbNameInput::placeholder{color:rgba(255,255,255,0.25);}
+.lbSaveBtn{background:linear-gradient(135deg,#4455ff,#9900ee);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;border:none;padding:8px 22px;border-radius:22px;cursor:pointer;}
 </style>
 </head>
 <body>
 <div id="gw">
-  <canvas id="gc" width="360" height="640"></canvas>
-
-  <!-- HUD TOP -->
+  <canvas id="gc"></canvas>
   <div id="hud">
     <div id="hudTop">
       <div id="levelBadge">LVL 1</div>
-      <div id="scoreWrap">
-        <div id="score">0</div>
-        <div id="bestTxt">-</div>
-      </div>
+      <div id="scoreWrap"><div id="score">0</div><div id="bestTxt">-</div></div>
       <div id="coinBadge" onclick="openCoinShop()">💰 <span id="coinVal">0</span></div>
     </div>
-    <div id="comboDisp">🔥 COMBO x<span id="cv">0</span></div>
+    <div id="comboDisp">🔥 x<span id="cv">0</span></div>
   </div>
-  <!-- HUD BOT -->
   <div id="hudBot">
     <div id="livesRow">
       <span class="heart" id="h1">❤️</span>
@@ -153,19 +220,16 @@ canvas{display:block;border-radius:22px;}
     <div id="streakRow">
       <span id="streakLbl">STREAK</span>
       <div id="streakBar"><div id="streakFill"></div></div>
-      <span id="streakBonus">🎁</span>
+      <span style="font-size:9px;color:rgba(255,200,0,0.5);">🎁</span>
     </div>
     <div id="weaponRow"></div>
   </div>
-
   <div id="vignette"></div>
   <div id="powerFlash"></div>
   <div id="weapTip"></div>
-
-  <!-- LANGUAGE BUTTON (always visible on start) -->
   <div class="langBtn" id="langBtnTop" onclick="openLang()">🌐 LANG</div>
 
-  <!-- LANG SCREEN -->
+  <!-- LANG -->
   <div id="langScreen" class="screen">
     <div class="langTitle" id="langTitleTxt">DİL SEÇ</div>
     <div class="langSubt">LANGUAGE / ЯЗЫК / 语言</div>
@@ -174,7 +238,7 @@ canvas{display:block;border-radius:22px;}
     <div class="langOpt" onclick="setLang('ru')"><span class="lf">🇷🇺</span><div class="ltxt"><div class="lname">РУССКИЙ</div><div class="lnat">Русский язык</div></div></div>
     <div class="langOpt" onclick="setLang('tr')"><span class="lf">🇹🇷</span><div class="ltxt"><div class="lname">TÜRKÇE</div><div class="lnat">Türk dili</div></div></div>
     <div class="langOpt" onclick="setLang('zh')"><span class="lf">🇨🇳</span><div class="ltxt"><div class="lname">中文</div><div class="lnat">普通话</div></div></div>
-    <button class="closeBtn" onclick="closeLang()" id="langCloseBtn">← Geri</button>
+    <button class="closeBtn" id="langCloseBtn" onclick="closeLang()">← Geri</button>
   </div>
 
   <!-- START -->
@@ -182,478 +246,596 @@ canvas{display:block;border-radius:22px;}
     <div class="gtitle">DODGE<br>&amp;<br>SURVIVE</div>
     <div class="gsubt" id="startSubt">-</div>
     <div class="statsRow">
-      <div class="sbox"><div class="sval" id="stBest">0</div><div class="slbl" id="stBestLbl">-</div></div>
-      <div class="sbox"><div class="sval" id="stGames">0</div><div class="slbl" id="stGamesLbl">-</div></div>
+      <div class="sbox"><div class="sval" id="stBest">0</div><div class="slbl" id="stBestLbl">REKORD</div></div>
+      <div class="sbox"><div class="sval" id="stGames">0</div><div class="slbl" id="stGamesLbl">OYUN</div></div>
       <div class="sbox"><div class="sval" id="stCoins">0</div><div class="slbl">💰 COIN</div></div>
     </div>
-    <button class="bigBtn play" id="startBtn">-</button>
-    <button class="smBtn" id="shopBtnS">-</button>
-    <div class="hint" id="startHint">-</div>
+    <button class="bigBtn play" id="startBtn">OYNA</button>
+    <button class="smBtn" id="shopBtnS">🛒 Mağaza</button>
+    <div style="display:flex;gap:6px;margin-top:2px;flex-wrap:wrap;justify-content:center;">
+      <button class="smBtn" style="margin-top:0;font-size:11px;padding:6px 12px;" id="wgBtnS">⚔️ Silahlar</button>
+      <button class="smBtn" style="margin-top:0;font-size:11px;padding:6px 12px;color:#ffcc00;border-color:rgba(255,204,0,0.3);" id="prizeBtnS">🏆 Mükafat</button>
+      <button class="smBtn" style="margin-top:0;font-size:11px;padding:6px 12px;color:#44ffaa;border-color:rgba(68,255,170,0.3);" id="lbBtnS">🏅 Top 100</button>
+    </div>
+    <div class="hint" id="startHint">Barmağını sürüşdür · Silah seç · Tap et</div>
   </div>
 
   <!-- COUNTDOWN -->
-  <div id="cdScreen" style="display:flex"><div id="cdNum">3</div></div>
+  <div id="cdScreen"><div id="cdNum">3</div></div>
 
   <!-- GAME OVER -->
   <div id="gameOverScreen" class="screen">
-    <div class="goTitle" id="goTitleTxt">-</div>
+    <div class="goTitle" id="goTitleTxt">ÖLDÜN!</div>
     <div class="motTxt" id="motTxt"></div>
     <div class="scoreCard">
-      <div class="scLbl" id="scLblTxt">-</div>
+      <div class="scLbl" id="scLblTxt">BU OYUN</div>
       <div class="scVal" id="finalScore">0</div>
-      <div class="scBest" id="newBestTag" style="display:none">🏆 -</div>
+      <div class="scBest" id="newBestTag" style="display:none">🏆 YENİ REKORD!</div>
     </div>
-    <button class="bigBtn retry" id="retryBtn">-</button>
+    <button class="bigBtn retry" id="retryBtn">🔄 YENİDƏN</button>
     <div class="btnRow">
-      <button class="smBtn" id="shopBtnG">-</button>
-      <button class="smBtn" id="livesBtnG">-</button>
+      <button class="smBtn" id="shopBtnG">🛒 Mağaza</button>
+      <button class="smBtn" id="livesBtnG">❤️ Can Al</button>
+      <button class="smBtn" style="color:#44ffaa;border-color:rgba(68,255,170,0.3);font-size:11px;" id="lbBtnG">🏅 Top 100</button>
     </div>
   </div>
 
   <!-- SHOP -->
   <div id="shopScreen" class="screen">
-    <div class="shopTitle" id="shopTitleTxt">-</div>
-    <div class="shopCoinLbl">💰 <span id="shopCoinVal">0</span> &nbsp;<button class="addCoinBtn" id="addCoinBtn" onclick="openCoinShop()">+ COİN</button></div>
+    <div class="shopTitle" id="shopTitleTxt">🛒 MAĞAZA</div>
+    <div class="shopCoinLbl">💰 <span id="shopCoinVal">0</span>&nbsp;<button class="addCoinBtn" onclick="openCoinShop()">+ COİN</button></div>
     <div class="shopGrid" id="shopGrid"></div>
-    <button class="closeBtn" id="closeShopBtn">-</button>
+    <button class="closeBtn" id="closeShopBtn">← Geri</button>
   </div>
 
   <!-- LIVES -->
   <div id="livesScreen" class="screen">
-    <div class="lvTitle" id="lvTitleTxt">-</div>
-    <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:13px;letter-spacing:1px;" id="lvSubtTxt">-</div>
-    <div class="lvOpt" id="lvCoin"><span class="le">💰</span><div><div class="ln" id="lvCoinName">-</div><div class="ld" id="lvCoinDesc">-</div></div><span class="lp">50💰</span></div>
-    <div class="lvOpt" id="lvAd"><span class="le">📺</span><div><div class="ln" id="lvAdName">-</div><div class="ld" id="lvAdDesc">-</div></div><span class="lp" id="lvAdPrice">-</span></div>
-    <div class="lvOpt" id="lvPrem"><span class="le">👑</span><div><div class="ln" id="lvPremName">-</div><div class="ld" id="lvPremDesc">-</div></div><span class="lp">$0.99</span></div>
-    <button class="closeBtn" id="closeLivesBtn">-</button>
+    <div class="lvTitle" id="lvTitleTxt">❤️ CAN AL</div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:12px;letter-spacing:1px;" id="lvSubtTxt">Oyuna davam etmək üçün</div>
+    <div class="lvOpt" id="lvCoin"><span class="le">💰</span><div><div class="ln" id="lvCoinName">COİN İLƏ</div><div class="ld" id="lvCoinDesc">50 coin → 1 can</div></div><span class="lp">50💰</span></div>
+    <div class="lvOpt" id="lvAd"><span class="le">📺</span><div><div class="ln" id="lvAdName">REKLAM İZLƏ</div><div class="ld" id="lvAdDesc">Pulsuz 1 can</div></div><span class="lp" id="lvAdPrice">PULSUZ</span></div>
+    <div class="lvOpt" id="lvPrem"><span class="le">👑</span><div><div class="ln" id="lvPremName">3 CAN AL</div><div class="ld" id="lvPremDesc">Premium paket</div></div><span class="lp">$0.99</span></div>
+    <button class="closeBtn" id="closeLivesBtn">← Geri</button>
   </div>
 
   <!-- COIN SHOP -->
   <div id="coinShopScreen" class="screen">
     <div class="coinShopTitle" id="coinShopTitle">💰 COİN AL</div>
-    <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:14px;" id="coinShopSubt">-</div>
-    <div class="coinOpt" id="cs1"><span class="co">📺</span><div><div class="cn" id="cs1n">-</div><div class="cd" id="cs1d">-</div></div><span class="cp" id="cs1p">-</span></div>
-    <div class="coinOpt" id="cs2"><span class="co">💎</span><div><div class="cn" id="cs2n">-</div><div class="cd" id="cs2d">-</div></div><span class="cp">$0.99</span></div>
-    <div class="coinOpt" id="cs3"><span class="co">💍</span><div><div class="cn" id="cs3n">-</div><div class="cd" id="cs3d">-</div></div><span class="cp">$2.99</span></div>
-    <div class="coinOpt" id="cs4"><span class="co">👑</span><div><div class="cn" id="cs4n">-</div><div class="cd" id="cs4d">-</div></div><span class="cp">$4.99</span></div>
-    <button class="closeBtn" id="closeCoinShop">-</button>
+    <div style="font-size:10px;color:rgba(255,255,255,0.28);margin-bottom:12px;" id="coinShopSubt">Coin alıb silah, can əldə et</div>
+    <div class="coinOpt" id="cs1"><span class="co">📺</span><div><div class="cn" id="cs1n">REKLAM İZLƏ</div><div class="cd" id="cs1d">Pulsuz +200 coin</div></div><span class="cp" id="cs1p">PULSUZ</span></div>
+    <div class="coinOpt" id="cs2"><span class="co">💎</span><div><div class="cn" id="cs2n">KİÇİK PAKET</div><div class="cd" id="cs2d">+500 coin</div></div><span class="cp">$0.99</span></div>
+    <div class="coinOpt" id="cs3"><span class="co">💍</span><div><div class="cn" id="cs3n">ORTA PAKET</div><div class="cd" id="cs3d">+1500 coin</div></div><span class="cp">$2.99</span></div>
+    <div class="coinOpt" id="cs4"><span class="co">👑</span><div><div class="cn" id="cs4n">BÖYÜK PAKET</div><div class="cd" id="cs4d">+3500 coin</div></div><span class="cp">$4.99</span></div>
+    <button class="closeBtn" id="closeCoinShop">← Geri</button>
   </div>
-</div>
+
+  <!-- WEAPONS GUIDE -->
+  <div id="weapGuideScreen" class="screen">
+    <div class="wgTitle">⚔️ SİLAHLAR</div>
+    <div class="wgSubt" id="wgSubtTxt">HAMISI NECƏ İŞLƏYİR</div>
+    <div class="wgList" id="wgList"></div>
+    <button class="closeBtn" id="closeWgBtn">← Geri</button>
+  </div>
+
+  <!-- PRIZE SCREEN -->
+  <div id="prizeScreen" class="screen">
+    <div class="prizeHeader">
+      <div class="prizeCrown">🏆</div>
+      <div class="prizeMainTitle" id="prizeTitleTxt">HƏFTƏLIK MÜKAFAT</div>
+      <div class="prizeSubt" id="prizeSubtTxt">EN ÇOX XAL QAZANAN QALIB OLUR</div>
+    </div>
+    <div class="prizeCard">
+      <div class="prizeCardTitle" id="prizeCardLbl">1-Cİ YER MÜKAFATİ</div>
+      <div class="prizeAmt">5 <span>USDT</span></div>
+      <div class="prizeNote" id="prizeNoteTxt">Telegram: @elshan_ds ilə əlaqə saxla · Mükafat hər bazar ertəsi verilir</div>
+    </div>
+    <div class="prizeRules" id="prizeRulesCont"></div>
+    <div class="prizeTimer">
+      <div class="ptLabel" id="ptLabelTxt">HƏFTƏNIN BITMISINE QALAN</div>
+      <div class="ptTime" id="prizeCountdown">00:00:00</div>
+    </div>
+    <div class="prizeMyScore">
+      <div class="pmsLabel" id="pmsLabelTxt">SƏNİN REKORDUN</div>
+      <div class="pmsVal" id="pmsVal">0</div>
+    </div>
+    <button class="closeBtn" id="closePrizeBtn">← Geri</button>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="lbScreen" class="screen">
+    <div class="lbTitle">🏅 TOP 100</div>
+    <div class="lbTabs">
+      <div class="lbTab active" id="tabAll" onclick="switchTab('all')">ÜMUMİ</div>
+      <div class="lbTab" id="tabWeek" onclick="switchTab('week')">HƏFTƏ</div>
+      <div class="lbTab" id="tabDay" onclick="switchTab('day')">GÜN</div>
+    </div>
+    <div class="lbMyRow" id="lbMyRow">
+      <div class="lbMyRank" id="lbMyRank">#?</div>
+      <div class="lbMyName" id="lbMyName">Sən</div>
+      <div class="lbMyScore" id="lbMyScore">0</div>
+    </div>
+    <div class="lbList" id="lbList"><div class="lbLoading" id="lbLoadingTxt">Yüklənir...</div></div>
+    <button class="closeBtn" id="closeLbBtn">← Geri</button>
+  </div>
+
+  <!-- NAME INPUT OVERLAY -->
+  <div id="nameOverlay" style="position:absolute;inset:0;background:rgba(0,0,0,0.92);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;margin-bottom:6px;">👤 ADINI DAXİL ET</div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:2px;margin-bottom:14px;" id="nameOverlaySubt">Liderboarda görünmək üçün</div>
+    <input class="lbNameInput" id="playerNameInput" maxlength="16" placeholder="Adın...">
+    <button class="lbSaveBtn" id="saveNameBtn">✅ TƏSDİQLƏ</button>
+  </div>
+
+<script type="module">
+// ── FIREBASE ──
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,limit,where,doc,setDoc,getDoc,Timestamp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const fbApp=initializeApp({
+  apiKey:"AIzaSyAIZbQ4RsXEPQqzFP0LZSm-P2wbhL7RPqE",
+  authDomain:"dodge-survive.firebaseapp.com",
+  projectId:"dodge-survive",
+  storageBucket:"dodge-survive.firebasestorage.app",
+  messagingSenderId:"13836879632",
+  appId:"1:13836879632:web:6da81ac35cd8000e898795"
+});
+const db=getFirestore(fbApp);
+
+// Player ID (unique per device)
+let playerId=localStorage.getItem('ds4_pid');
+if(!playerId){playerId='p_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);localStorage.setItem('ds4_pid',playerId);}
+let playerName=localStorage.getItem('ds4_name')||'';
+
+// ── SUBMIT SCORE TO FIREBASE ──
+async function submitScore(score){
+  if(!playerName)return; // no name = no submit
+  try{
+    const now=Timestamp.now();
+    const weekStart=getWeekStart();
+    const dayStart=getDayStart();
+    await setDoc(doc(db,'scores',playerId),{
+      name:playerName,
+      score:score,
+      weekScore:score, // will be reset weekly via cloud function (or just use date filter)
+      ts:now,
+      weekStart:weekStart,
+      dayStart:dayStart,
+      pid:playerId
+    },{merge:false});
+    // Also keep history
+    await addDoc(collection(db,'history'),{pid:playerId,name:playerName,score,ts:now});
+  }catch(e){console.log('Submit err',e);}
+}
+
+function getWeekStart(){
+  const d=new Date();d.setHours(0,0,0,0);
+  d.setDate(d.getDate()-d.getDay());
+  return Timestamp.fromDate(d);
+}
+function getDayStart(){
+  const d=new Date();d.setHours(0,0,0,0);
+  return Timestamp.fromDate(d);
+}
+
+// ── FETCH LEADERBOARD ──
+let curTab='all';
+async function fetchLeaderboard(tab){
+  const list=document.getElementById('lbList');
+  list.innerHTML='<div class="lbLoading" id="lbLoadingTxt">Yüklənir...</div>';
+  try{
+    let q;
+    if(tab==='week'){
+      q=query(collection(db,'scores'),where('weekStart','>=',getWeekStart()),orderBy('weekStart'),orderBy('score','desc'),limit(100));
+    }else if(tab==='day'){
+      q=query(collection(db,'scores'),where('dayStart','>=',getDayStart()),orderBy('dayStart'),orderBy('score','desc'),limit(100));
+    }else{
+      q=query(collection(db,'scores'),orderBy('score','desc'),limit(100));
+    }
+    const snap=await getDocs(q);
+    const rows=[];
+    snap.forEach(d=>{rows.push({...d.data(),id:d.id});});
+    renderLB(rows);
+  }catch(e){
+    list.innerHTML='<div class="lbLoading">Xəta baş verdi 😔</div>';
+    console.log('Fetch err',e);
+  }
+}
+
+function renderLB(rows){
+  const list=document.getElementById('lbList');list.innerHTML='';
+  if(rows.length===0){list.innerHTML='<div class="lbLoading">Hələ heç kim yoxdur 👀</div>';return;}
+  const medals=['🥇','🥈','🥉'];
+  let myRank=-1;
+  rows.forEach((r,i)=>{
+    const isMe=r.pid===playerId||r.id===playerId;
+    if(isMe)myRank=i+1;
+    const div=document.createElement('div');
+    div.className='lbRow'+(i===0?' top1':i===1?' top2':i===2?' top3':isMe?' me':'');
+    const rankTxt=i<3?medals[i]:'#'+(i+1);
+    div.innerHTML=`<span class="lbRank">${rankTxt}</span><span class="lbName">${escHtml(r.name||'?')}${isMe?' 👈':''}</span><span class="lbScore">${r.score||0}</span>`;
+    list.appendChild(div);
+  });
+  // Update my row
+  const curBest=parseInt(localStorage.getItem('ds4_best')||'0');
+  setText('lbMyRank',myRank>0?'#'+myRank:'#?');
+  setText('lbMyName',playerName||'—');
+  setText('lbMyScore',curBest);
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function switchTab(tab){
+  curTab=tab;
+  document.querySelectorAll('.lbTab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
+  fetchLeaderboard(tab);
+}
+window.switchTab=switchTab;
+
+// ── OPEN LEADERBOARD ──
+function openLb(from){
+  ['startScreen','gameOverScreen','shopScreen','weapGuideScreen','prizeScreen','coinShopScreen'].forEach(id=>{
+    const e=document.getElementById(id);if(e)e.style.display='none';
+  });
+  document.getElementById('lbScreen').style.display='flex';
+  setText('lbMyScore',localStorage.getItem('ds4_best')||'0');
+  setText('lbMyName',playerName||'—');
+  fetchLeaderboard(curTab);
+}
+document.getElementById('closeLbBtn').onclick=()=>{
+  document.getElementById('lbScreen').style.display='none';
+  if(window._lbFrom==='go')document.getElementById('gameOverScreen').style.display='flex';
+  else document.getElementById('startScreen').style.display='flex';
+};
+document.getElementById('lbBtnS').onclick=()=>{window._lbFrom='start';openLb('startScreen');};
+
+// ── NAME INPUT ──
+function askName(cb){
+  if(playerName){cb();return;}
+  const ov=document.getElementById('nameOverlay');
+  ov.style.display='flex';
+  document.getElementById('saveNameBtn').onclick=()=>{
+    const v=document.getElementById('playerNameInput').value.trim();
+    if(!v)return;
+    playerName=v;localStorage.setItem('ds4_name',playerName);
+    ov.style.display='none';cb();
+  };
+}
+
+// ── HOOK INTO GAME OVER ──
+// We listen for when bestScore changes and submit
+let lastSubmitted=-1;
+const _origSaveAll=window.saveAll;
+function trySubmitAfterGame(){
+  const bs=parseInt(localStorage.getItem('ds4_best')||'0');
+  if(bs>0&&bs!==lastSubmitted){
+    lastSubmitted=bs;
+    if(playerName){submitScore(bs);}
+    else{
+      // Ask name once, then submit
+      setTimeout(()=>askName(()=>submitScore(bs)),600);
+    }
+  }
+}
+// Override gameOver hook — expose to global
+window._firebaseReady=true;
+window.onGameOverFB=trySubmitAfterGame;
+window.openLbFromGO=()=>{window._lbFrom='go';openLb('gameOverScreen');};
+</script>
 
 <script>
+// ── RESIZE CANVAS TO FILL SCREEN ──
 const canvas=document.getElementById('gc');
 const ctx=canvas.getContext('2d');
-const W=canvas.width,H=canvas.height;
+const gw=document.getElementById('gw');
+let W,H;
+function resize(){
+  const sw=window.innerWidth,sh=window.innerHeight;
+  // Keep portrait aspect but fill screen
+  const ar=360/640;
+  let w=sw,h=sh;
+  if(sw/sh>ar){w=sh*ar;}else{h=sw/ar;}
+  gw.style.width=w+'px';gw.style.height=h+'px';
+  canvas.width=360;canvas.height=640;
+  W=360;H=640;
+}
+resize();
+window.addEventListener('resize',resize);
 
 // ── TRANSLATIONS ──
-const T={
-  az:{
-    tagline:'NƏ QƏDƏR DAVAM EDƏ BİLƏRSƏN?',
-    play:'OYNA',shop:'🛒 Mağaza',hint:'Barmağını sürüşdür · Silah seç · Tap et',
-    record:'REKORD',games:'OYUN',
-    died:'ÖLDÜN!',thisGame:'Bu Oyun',newRecord:'🏆 YENİ REKORD!',
-    retry:'🔄 YENİDƏN',goShop:'🛒 Mağaza',getLives:'❤️ Can Al',
-    shopTitle:'🛒 MAĞAZA',
-    close:'← Geri',
-    livesTitle:'❤️ CAN AL',livesSubt:'Oyuna davam etmək üçün',
-    lvCoinName:'COİN İLƏ',lvCoinDesc:'50 coin → 1 can',
-    lvAdName:'REKLAM İZLƏ',lvAdDesc:'Pulsuz 1 can',lvAdFree:'PULSUZ',
-    lvPremName:'3 CAN AL',lvPremDesc:'Premium paket',
-    coinShopTitle:'💰 COİN AL',coinShopSubt:'Coin alıb silah, can əldə et',
-    cs1n:'REKLAM İZLƏ',cs1d:'Pulsuz +200 coin',cs1p:'PULSUZ',
-    cs2n:'KIÇIK PAKET',cs2d:'+500 coin',
-    cs3n:'ORTA PAKET',cs3d:'+1500 coin',
-    cs4n:'BÖYÜK PAKET',cs4d:'+3500 coin',
-    langTitle:'DİL SEÇ',
-    streak:'STREAK',
-    motives:['Bir az daha çalış, rekord qıra bilərsən!','Bu dəfə daha yaxşı olacaq!','Ən yaxşı oyunçular əlini üzməzlər!','Rekorda çox yaxın idin!','İndi isindi, yenidən cəhd et!','Uduzanlar yenidən oynayanlardır!'],
-    wpns:{laser:'Sütun boyunca məhv edir',bullet:'3 güllə eyni anda',rocket:'Tap etdiyin yerə uçur',freeze:'3 san dondurur',bomb:'Hamısını silir',shield:'Zərbəni bloklayır'},
-    insufficientCoins:'💰 Coin çatmır!',bought:'✅ Alındı!',
-    shopItems:[
-      {n:'LAZER x3',d:'Sütun boyunca məhv et'},{n:'GÜLLƏ x5',d:'3 güllə eyni anda'},
-      {n:'RAKET x3',d:'Tap etdiyin yerə uçur'},{n:'DONDUR x3',d:'3 san dondurur'},
-      {n:'BOMBA x2',d:'Ekranı tamam silir'},{n:'QALXAN x3',d:'Zərbəni bloklayır'},
-      {n:'CAN x1',d:'Bir əlavə can'},{n:'+200 COİN',d:'Reklam izlə, pulsuz al'},
-    ],
-    cdGo:'GİT!',
-  },
-  en:{
-    tagline:'HOW LONG CAN YOU SURVIVE?',
-    play:'PLAY',shop:'🛒 Shop',hint:'Swipe to move · Select weapon · Tap to fire',
-    record:'RECORD',games:'GAMES',
-    died:'YOU DIED!',thisGame:'This Game',newRecord:'🏆 NEW RECORD!',
-    retry:'🔄 RETRY',goShop:'🛒 Shop',getLives:'❤️ Get Lives',
-    shopTitle:'🛒 SHOP',
-    close:'← Back',
-    livesTitle:'❤️ GET LIVES',livesSubt:'Continue playing',
-    lvCoinName:'USE COINS',lvCoinDesc:'50 coins → 1 life',
-    lvAdName:'WATCH AD',lvAdDesc:'Free 1 life',lvAdFree:'FREE',
-    lvPremName:'3 LIVES',lvPremDesc:'Premium pack',
-    coinShopTitle:'💰 GET COINS',coinShopSubt:'Buy coins to get weapons & lives',
-    cs1n:'WATCH AD',cs1d:'Free +200 coins',cs1p:'FREE',
-    cs2n:'SMALL PACK',cs2d:'+500 coins',
-    cs3n:'MEDIUM PACK',cs3d:'+1500 coins',
-    cs4n:'BIG PACK',cs4d:'+3500 coins',
-    langTitle:'SELECT LANGUAGE',
-    streak:'STREAK',
-    motives:['Try a bit harder, you can beat the record!','This time will be better!','The best players never give up!','You were so close to the record!','You are warmed up, try again!','Losers are those who play again!'],
-    wpns:{laser:'Destroys in a column',bullet:'Fires 3 bullets at once',rocket:'Flies to where you tap',freeze:'Freezes all for 3s',bomb:'Clears entire screen',shield:'Blocks next hit'},
-    insufficientCoins:'💰 Not enough coins!',bought:'✅ Purchased!',
-    shopItems:[
-      {n:'LASER x3',d:'Destroy in column'},{n:'BULLET x5',d:'3 bullets at once'},
-      {n:'ROCKET x3',d:'Flies to tap point'},{n:'FREEZE x3',d:'Freeze for 3s'},
-      {n:'BOMB x2',d:'Clear the screen'},{n:'SHIELD x3',d:'Block a hit'},
-      {n:'LIFE x1',d:'One extra life'},{n:'+200 COINS',d:'Watch ad, get free'},
-    ],
-    cdGo:'GO!',
-  },
-  ru:{
-    tagline:'КАК ДОЛГО ТЫ ПРОДЕРЖИШЬСЯ?',
-    play:'ИГРАТЬ',shop:'🛒 Магазин',hint:'Двигай пальцем · Выбери оружие · Нажми',
-    record:'РЕКОРД',games:'ИГРЫ',
-    died:'ТЫ ПОГИБ!',thisGame:'Эта игра',newRecord:'🏆 НОВЫЙ РЕКОРД!',
-    retry:'🔄 СНОВА',goShop:'🛒 Магазин',getLives:'❤️ Жизни',
-    shopTitle:'🛒 МАГАЗИН',
-    close:'← Назад',
-    livesTitle:'❤️ ЖИЗНИ',livesSubt:'Продолжить игру',
-    lvCoinName:'ЗА МОНЕТЫ',lvCoinDesc:'50 монет → 1 жизнь',
-    lvAdName:'СМОТРЕТЬ РЕКЛ.',lvAdDesc:'Бесплатно 1 жизнь',lvAdFree:'БЕСПЛАТНО',
-    lvPremName:'3 ЖИЗНИ',lvPremDesc:'Премиум пакет',
-    coinShopTitle:'💰 МОНЕТЫ',coinShopSubt:'Купи монеты для оружия и жизней',
-    cs1n:'СМОТРЕТЬ РЕКЛ.',cs1d:'Бесплатно +200 монет',cs1p:'БЕСПЛАТНО',
-    cs2n:'МАЛЫЙ ПАКЕТ',cs2d:'+500 монет',
-    cs3n:'СРЕДНИЙ ПАКЕТ',cs3d:'+1500 монет',
-    cs4n:'БОЛЬШОЙ ПАКЕТ',cs4d:'+3500 монет',
-    langTitle:'ВЫБОР ЯЗЫКА',
-    streak:'СЕРИЯ',
-    motives:['Немного усилий и рекорд твой!','В этот раз будет лучше!','Лучшие игроки не сдаются!','Ты был так близко к рекорду!','Ты разогрелся, попробуй снова!','Проигравшие — те, кто играет снова!'],
-    wpns:{laser:'Уничтожает по столбцу',bullet:'3 пули одновременно',rocket:'Летит в точку нажатия',freeze:'Замораживает на 3с',bomb:'Очищает весь экран',shield:'Блокирует удар'},
-    insufficientCoins:'💰 Недостаточно монет!',bought:'✅ Куплено!',
-    shopItems:[
-      {n:'ЛАЗЕР x3',d:'Уничтожить столбец'},{n:'ПУЛИ x5',d:'3 пули сразу'},
-      {n:'РАКЕТА x3',d:'Летит к касанию'},{n:'ЗАМОРОЗКА x3',d:'Заморозить на 3с'},
-      {n:'БОМБА x2',d:'Очистить экран'},{n:'ЩИТ x3',d:'Блокировать удар'},
-      {n:'ЖИЗНЬ x1',d:'Одна жизнь'},{n:'+200 МОНЕТ',d:'Смотри рекл., получи'},
-    ],
-    cdGo:'ВПЕРЁД!',
-  },
-  tr:{
-    tagline:'NE KADAR DAYANACAKSIN?',
-    play:'OYNA',shop:'🛒 Mağaza',hint:'Parmağını kaydır · Silah seç · Dokun',
-    record:'REKOR',games:'OYUN',
-    died:'ÖLDÜN!',thisGame:'Bu Oyun',newRecord:'🏆 YENİ REKOR!',
-    retry:'🔄 YENİDEN',goShop:'🛒 Mağaza',getLives:'❤️ Can Al',
-    shopTitle:'🛒 MAĞAZA',
-    close:'← Geri',
-    livesTitle:'❤️ CAN AL',livesSubt:'Oynamaya devam et',
-    lvCoinName:'COİN İLE',lvCoinDesc:'50 coin → 1 can',
-    lvAdName:'REKLAM İZLE',lvAdDesc:'Ücretsiz 1 can',lvAdFree:'ÜCRETSİZ',
-    lvPremName:'3 CAN AL',lvPremDesc:'Premium paket',
-    coinShopTitle:'💰 COİN AL',coinShopSubt:'Silah ve can için coin satın al',
-    cs1n:'REKLAM İZLE',cs1d:'Ücretsiz +200 coin',cs1p:'ÜCRETSİZ',
-    cs2n:'KÜÇÜK PAKET',cs2d:'+500 coin',
-    cs3n:'ORTA PAKET',cs3d:'+1500 coin',
-    cs4n:'BÜYÜK PAKET',cs4d:'+3500 coin',
-    langTitle:'DİL SEÇ',
-    streak:'SERİ',
-    motives:['Biraz daha çalış, rekoru kırabilirsin!','Bu sefer daha iyi olacak!','En iyi oyuncular pes etmez!','Rekora çok yakındın!','Isındın, tekrar dene!','Kaybedenler yeniden oynayanlardır!'],
-    wpns:{laser:'Sütun boyunca yok eder',bullet:'Aynı anda 3 mermi',rocket:'Dokunulan yere uçar',freeze:'3sn dondurur',bomb:'Tüm ekranı temizler',shield:'Darbeyi engeller'},
-    insufficientCoins:'💰 Yeterli coin yok!',bought:'✅ Satın alındı!',
-    shopItems:[
-      {n:'LAZER x3',d:'Sütun boyunca yok et'},{n:'MERMİ x5',d:'3 mermi aynı anda'},
-      {n:'ROKET x3',d:'Dokunulan yere uçar'},{n:'DONDUR x3',d:'3sn dondurur'},
-      {n:'BOMBA x2',d:'Ekranı temizle'},{n:'KALKAN x3',d:'Darbeyi engelle'},
-      {n:'CAN x1',d:'Bir ekstra can'},{n:'+200 COİN',d:'Reklam izle, ücretsiz al'},
-    ],
-    cdGo:'GİT!',
-  },
-  zh:{
-    tagline:'你能坚持多久？',
-    play:'开始游戏',shop:'🛒 商店',hint:'滑动手指 · 选择武器 · 点击发射',
-    record:'记录',games:'游戏次数',
-    died:'你死了！',thisGame:'本局',newRecord:'🏆 新纪录！',
-    retry:'🔄 再来一次',goShop:'🛒 商店',getLives:'❤️ 获得生命',
-    shopTitle:'🛒 商店',
-    close:'← 返回',
-    livesTitle:'❤️ 获得生命',livesSubt:'继续游戏',
-    lvCoinName:'用金币购买',lvCoinDesc:'50金币 → 1条命',
-    lvAdName:'看广告',lvAdDesc:'免费获得1条命',lvAdFree:'免费',
-    lvPremName:'3条命',lvPremDesc:'高级包',
-    coinShopTitle:'💰 获得金币',coinShopSubt:'购买金币以获得武器和生命',
-    cs1n:'看广告',cs1d:'免费 +200 金币',cs1p:'免费',
-    cs2n:'小包',cs2d:'+500 金币',
-    cs3n:'中包',cs3d:'+1500 金币',
-    cs4n:'大包',cs4d:'+3500 金币',
-    langTitle:'选择语言',
-    streak:'连击',
-    motives:['再努力一点，就能打破记录！','这次会更好！','最好的玩家永不放弃！','你距离记录很近！','你已经热身了，再试一次！','失败者是那些再次游戏的人！'],
-    wpns:{laser:'摧毁一列',bullet:'同时发射3颗子弹',rocket:'飞向点击位置',freeze:'冻结3秒',bomb:'清除整个屏幕',shield:'阻挡一次攻击'},
-    insufficientCoins:'💰 金币不足！',bought:'✅ 已购买！',
-    shopItems:[
-      {n:'激光 x3',d:'摧毁一列'},{n:'子弹 x5',d:'同时3颗'},
-      {n:'火箭 x3',d:'飞向点击点'},{n:'冻结 x3',d:'冻结3秒'},
-      {n:'炸弹 x2',d:'清除屏幕'},{n:'盾牌 x3',d:'阻挡攻击'},
-      {n:'生命 x1',d:'额外一条命'},{n:'+200金币',d:'看广告免费获得'},
-    ],
-    cdGo:'走！',
-  },
+const TR={
+  az:{tagline:'NƏ QƏDƏR DAVAM EDƏ BİLƏRSƏN?',play:'OYNA',shop:'🛒 Mağaza',hint:'Barmağını sürüşdür · Silah seç · Tap et',record:'REKORD',games:'OYUN',died:'ÖLDÜN!',thisGame:'BU OYUN',newRecord:'🏆 YENİ REKORD!',retry:'🔄 YENİDƏN',goShop:'🛒 Mağaza',getLives:'❤️ Can Al',shopTitle:'🛒 MAĞAZA',close:'← Geri',livesTitle:'❤️ CAN AL',livesSubt:'Oyuna davam etmək üçün',lvCoinName:'COİN İLƏ',lvCoinDesc:'50 coin → 1 can',lvAdName:'REKLAM İZLƏ',lvAdDesc:'Pulsuz 1 can',lvAdFree:'PULSUZ',lvPremName:'3 CAN AL',lvPremDesc:'Premium paket',coinShopTitle:'💰 COİN AL',coinShopSubt:'Coin alıb silah, can əldə et',cs1n:'REKLAM İZLƏ',cs1d:'Pulsuz +200 coin',cs1p:'PULSUZ',cs2n:'KİÇİK PAKET',cs2d:'+500 coin',cs3n:'ORTA PAKET',cs3d:'+1500 coin',cs4n:'BÖYÜK PAKET',cs4d:'+3500 coin',langTitle:'DİL SEÇ',streak:'STREAK',cdGo:'GİT!',insufficientCoins:'💰 Coin çatmır!',bought:'✅ Alındı!',motives:['Bir az daha çalış!','Bu dəfə daha yaxşı!','Rekorda yaxın idin!','Yenidən cəhd et!','Ən yaxşılar pes etməz!'],wpns:{laser:'Sütun boyunca məhv edir',bullet:'3 güllə eyni anda',rocket:'Tap etdiyin yerə uçur',freeze:'3 saniyə dondurur',bomb:'Hamısını silir',shield:'Zərbəni bloklayır'},shopItems:[{n:'LAZER x3',d:'Sütun boyunca'},{n:'GÜLLƏ x5',d:'3 güllə eyni anda'},{n:'RAKET x3',d:'Tap etdiyin yerə'},{n:'DONDUR x3',d:'3 san dondurur'},{n:'BOMBA x2',d:'Ekranı silir'},{n:'QALXAN x3',d:'Zərbəni bloklayır'},{n:'CAN x1',d:'Bir əlavə can'},{n:'+200 COİN',d:'Reklam izlə'}]},
+  en:{tagline:'HOW LONG CAN YOU SURVIVE?',play:'PLAY',shop:'🛒 Shop',hint:'Swipe to move · Pick weapon · Tap to fire',record:'RECORD',games:'GAMES',died:'YOU DIED!',thisGame:'THIS GAME',newRecord:'🏆 NEW RECORD!',retry:'🔄 RETRY',goShop:'🛒 Shop',getLives:'❤️ Get Lives',shopTitle:'🛒 SHOP',close:'← Back',livesTitle:'❤️ GET LIVES',livesSubt:'Continue playing',lvCoinName:'USE COINS',lvCoinDesc:'50 coins → 1 life',lvAdName:'WATCH AD',lvAdDesc:'Free 1 life',lvAdFree:'FREE',lvPremName:'3 LIVES',lvPremDesc:'Premium pack',coinShopTitle:'💰 GET COINS',coinShopSubt:'Buy coins for weapons & lives',cs1n:'WATCH AD',cs1d:'Free +200 coins',cs1p:'FREE',cs2n:'SMALL PACK',cs2d:'+500 coins',cs3n:'MEDIUM PACK',cs3d:'+1500 coins',cs4n:'BIG PACK',cs4d:'+3500 coins',langTitle:'SELECT LANGUAGE',streak:'STREAK',cdGo:'GO!',insufficientCoins:'💰 Not enough coins!',bought:'✅ Bought!',motives:['Try a bit harder!','This time will be better!','You were so close!','Try again!','The best never give up!'],wpns:{laser:'Destroys a column',bullet:'3 bullets at once',rocket:'Flies to tap point',freeze:'Freezes all 3s',bomb:'Clears entire screen',shield:'Blocks next hit'},shopItems:[{n:'LASER x3',d:'Column destroy'},{n:'BULLET x5',d:'3 bullets at once'},{n:'ROCKET x3',d:'Flies to tap'},{n:'FREEZE x3',d:'Freeze 3s'},{n:'BOMB x2',d:'Clear screen'},{n:'SHIELD x3',d:'Block a hit'},{n:'LIFE x1',d:'One extra life'},{n:'+200 COINS',d:'Watch ad'}]},
+  ru:{tagline:'КАК ДОЛГО ТЫ ПРОДЕРЖИШЬСЯ?',play:'ИГРАТЬ',shop:'🛒 Магазин',hint:'Двигай пальцем · Выбери оружие · Нажми',record:'РЕКОРД',games:'ИГРЫ',died:'ТЫ ПОГИБ!',thisGame:'ЭТА ИГРА',newRecord:'🏆 НОВЫЙ РЕКОРД!',retry:'🔄 СНОВА',goShop:'🛒 Магазин',getLives:'❤️ Жизни',shopTitle:'🛒 МАГАЗИН',close:'← Назад',livesTitle:'❤️ ЖИЗНИ',livesSubt:'Продолжить игру',lvCoinName:'ЗА МОНЕТЫ',lvCoinDesc:'50 монет → 1 жизнь',lvAdName:'РЕКЛАМА',lvAdDesc:'Бесплатно 1 жизнь',lvAdFree:'БЕСПЛАТНО',lvPremName:'3 ЖИЗНИ',lvPremDesc:'Премиум пакет',coinShopTitle:'💰 МОНЕТЫ',coinShopSubt:'Купи монеты для оружия и жизней',cs1n:'РЕКЛАМА',cs1d:'Бесплатно +200 монет',cs1p:'БЕСПЛАТНО',cs2n:'МАЛЫЙ ПАКЕТ',cs2d:'+500 монет',cs3n:'СРЕДНИЙ ПАКЕТ',cs3d:'+1500 монет',cs4n:'БОЛЬШОЙ ПАКЕТ',cs4d:'+3500 монет',langTitle:'ЯЗЫК',streak:'СЕРИЯ',cdGo:'ВПЕРЁД!',insufficientCoins:'💰 Мало монет!',bought:'✅ Куплено!',motives:['Старайся сильнее!','В этот раз лучше!','Ты был близко!','Попробуй снова!','Лучшие не сдаются!'],wpns:{laser:'Уничтожает столбец',bullet:'3 пули сразу',rocket:'Летит к касанию',freeze:'Замораживает 3с',bomb:'Очищает экран',shield:'Блокирует удар'},shopItems:[{n:'ЛАЗЕР x3',d:'Столбец'},{n:'ПУЛИ x5',d:'3 пули сразу'},{n:'РАКЕТА x3',d:'К касанию'},{n:'ЗАМОРОЗКА x3',d:'3с заморозка'},{n:'БОМБА x2',d:'Чистит экран'},{n:'ЩИТ x3',d:'Блок удара'},{n:'ЖИЗНЬ x1',d:'Доп. жизнь'},{n:'+200 МОНЕТ',d:'Реклама'}]},
+  tr:{tagline:'NE KADAR DAYANACAKSIN?',play:'OYNA',shop:'🛒 Mağaza',hint:'Parmağını kaydır · Silah seç · Dokun',record:'REKOR',games:'OYUN',died:'ÖLDÜN!',thisGame:'BU OYUN',newRecord:'🏆 YENİ REKOR!',retry:'🔄 YENİDEN',goShop:'🛒 Mağaza',getLives:'❤️ Can Al',shopTitle:'🛒 MAĞAZA',close:'← Geri',livesTitle:'❤️ CAN AL',livesSubt:'Oynamaya devam et',lvCoinName:'COİN İLE',lvCoinDesc:'50 coin → 1 can',lvAdName:'REKLAM İZLE',lvAdDesc:'Ücretsiz 1 can',lvAdFree:'ÜCRETSİZ',lvPremName:'3 CAN AL',lvPremDesc:'Premium paket',coinShopTitle:'💰 COİN AL',coinShopSubt:'Silah ve can için coin al',cs1n:'REKLAM İZLE',cs1d:'Ücretsiz +200 coin',cs1p:'ÜCRETSİZ',cs2n:'KÜÇÜK PAKET',cs2d:'+500 coin',cs3n:'ORTA PAKET',cs3d:'+1500 coin',cs4n:'BÜYÜK PAKET',cs4d:'+3500 coin',langTitle:'DİL SEÇ',streak:'SERİ',cdGo:'GİT!',insufficientCoins:'💰 Yeterli coin yok!',bought:'✅ Alındı!',motives:['Biraz daha çalış!','Bu sefer daha iyi!','Çok yakındın!','Tekrar dene!','En iyiler pes etmez!'],wpns:{laser:'Sütunu yok eder',bullet:'3 mermi birden',rocket:'Dokunulan yere',freeze:'3sn dondurur',bomb:'Ekranı temizler',shield:'Darbeyi engeller'},shopItems:[{n:'LAZER x3',d:'Sütun yok et'},{n:'MERMİ x5',d:'3 mermi'},{n:'ROKET x3',d:'Dokunulan yere'},{n:'DONDUR x3',d:'3sn dondurur'},{n:'BOMBA x2',d:'Ekranı sil'},{n:'KALKAN x3',d:'Darbe engelle'},{n:'CAN x1',d:'Ekstra can'},{n:'+200 COİN',d:'Reklam'}]},
+  zh:{tagline:'你能坚持多久？',play:'开始',shop:'🛒 商店',hint:'滑动移动 · 选武器 · 点击射击',record:'记录',games:'次数',died:'你死了！',thisGame:'本局',newRecord:'🏆 新纪录！',retry:'🔄 再来',goShop:'🛒 商店',getLives:'❤️ 买命',shopTitle:'🛒 商店',close:'← 返回',livesTitle:'❤️ 买命',livesSubt:'继续游戏',lvCoinName:'用金币',lvCoinDesc:'50金币→1命',lvAdName:'看广告',lvAdDesc:'免费1命',lvAdFree:'免费',lvPremName:'3条命',lvPremDesc:'高级包',coinShopTitle:'💰 买金币',coinShopSubt:'买金币获得武器和生命',cs1n:'看广告',cs1d:'免费+200金币',cs1p:'免费',cs2n:'小包',cs2d:'+500金币',cs3n:'中包',cs3d:'+1500金币',cs4n:'大包',cs4d:'+3500金币',langTitle:'选择语言',streak:'连击',cdGo:'走！',insufficientCoins:'💰 金币不足！',bought:'✅ 已购！',motives:['再努力一点！','这次会更好！','你很接近了！','再试一次！','最好的不放弃！'],wpns:{laser:'摧毁一列',bullet:'3颗子弹',rocket:'飞向点击',freeze:'冻结3秒',bomb:'清除屏幕',shield:'阻挡攻击'},shopItems:[{n:'激光 x3',d:'摧毁列'},{n:'子弹 x5',d:'3颗'},{n:'火箭 x3',d:'飞向点击'},{n:'冻结 x3',d:'冻3秒'},{n:'炸弹 x2',d:'清屏'},{n:'盾牌 x3',d:'阻挡'},{n:'生命 x1',d:'加命'},{n:'+200金币',d:'看广告'}]}
 };
 
 // ── PERSIST ──
-let bestScore=parseInt(localStorage.getItem('ds3_best')||'0');
-let totalGames=parseInt(localStorage.getItem('ds3_games')||'0');
-let coins=parseInt(localStorage.getItem('ds3_coins')||'0');
-let ammo=JSON.parse(localStorage.getItem('ds3_ammo')||'{"laser":0,"bullet":0,"rocket":0,"freeze":0,"bomb":0,"shield":0}');
-let curLang=localStorage.getItem('ds3_lang')||detectLang();
+let bestScore=parseInt(localStorage.getItem('ds4_best')||'0');
+let totalGames=parseInt(localStorage.getItem('ds4_games')||'0');
+let coins=parseInt(localStorage.getItem('ds4_coins')||'0');
+let ammo=JSON.parse(localStorage.getItem('ds4_ammo')||'{"laser":0,"bullet":0,"rocket":0,"freeze":0,"bomb":0,"shield":0}');
+let curLang=localStorage.getItem('ds4_lang')||detectLang();
+
 function detectLang(){
-  const l=(navigator.language||'az').toLowerCase();
-  if(l.startsWith('az')) return 'az';
-  if(l.startsWith('ru')) return 'ru';
-  if(l.startsWith('tr')) return 'tr';
-  if(l.startsWith('zh')) return 'zh';
-  return 'en';
+  const l=(navigator.language||navigator.userLanguage||'en').toLowerCase();
+  if(l.startsWith('az'))return'az';
+  if(l.startsWith('ru'))return'ru';
+  if(l.startsWith('tr'))return'tr';
+  if(l.startsWith('zh'))return'zh';
+  return'en';
 }
-function save(){
-  localStorage.setItem('ds3_best',bestScore);
-  localStorage.setItem('ds3_games',totalGames);
-  localStorage.setItem('ds3_coins',coins);
-  localStorage.setItem('ds3_ammo',JSON.stringify(ammo));
-  localStorage.setItem('ds3_lang',curLang);
+function saveAll(){
+  localStorage.setItem('ds4_best',bestScore);
+  localStorage.setItem('ds4_games',totalGames);
+  localStorage.setItem('ds4_coins',coins);
+  localStorage.setItem('ds4_ammo',JSON.stringify(ammo));
+  localStorage.setItem('ds4_lang',curLang);
 }
-function t(k){return T[curLang][k]||T['en'][k]||k;}
+function L(k){return TR[curLang][k]||TR['en'][k]||k;}
 
 // ── APPLY LANGUAGE ──
 function applyLang(){
-  const L=T[curLang];
-  document.getElementById('startSubt').textContent=L.tagline;
-  document.getElementById('startBtn').textContent=L.play;
-  document.getElementById('shopBtnS').textContent=L.shop;
-  document.getElementById('startHint').textContent=L.hint;
-  document.getElementById('stBestLbl').textContent=L.record;
-  document.getElementById('stGamesLbl').textContent=L.games;
-  document.getElementById('goTitleTxt').textContent=L.died;
-  document.getElementById('scLblTxt').textContent=L.thisGame;
-  document.getElementById('newBestTag').textContent=L.newRecord;
-  document.getElementById('retryBtn').textContent=L.retry;
-  document.getElementById('shopBtnG').textContent=L.goShop;
-  document.getElementById('livesBtnG').textContent=L.getLives;
-  document.getElementById('shopTitleTxt').textContent=L.shopTitle;
-  document.getElementById('closeShopBtn').textContent=L.close;
-  document.getElementById('lvTitleTxt').textContent=L.livesTitle;
-  document.getElementById('lvSubtTxt').textContent=L.livesSubt;
-  document.getElementById('lvCoinName').textContent=L.lvCoinName;
-  document.getElementById('lvCoinDesc').textContent=L.lvCoinDesc;
-  document.getElementById('lvAdName').textContent=L.lvAdName;
-  document.getElementById('lvAdDesc').textContent=L.lvAdDesc;
-  document.getElementById('lvAdPrice').textContent=L.lvAdFree;
-  document.getElementById('lvPremName').textContent=L.lvPremName;
-  document.getElementById('lvPremDesc').textContent=L.lvPremDesc;
-  document.getElementById('closeLivesBtn').textContent=L.close;
-  document.getElementById('coinShopTitle').textContent=L.coinShopTitle;
-  document.getElementById('coinShopSubt').textContent=L.coinShopSubt;
-  document.getElementById('cs1n').textContent=L.cs1n;
-  document.getElementById('cs1d').textContent=L.cs1d;
-  document.getElementById('cs1p').textContent=L.cs1p;
-  document.getElementById('cs2n').textContent=L.cs2n;
-  document.getElementById('cs2d').textContent=L.cs2d;
-  document.getElementById('cs3n').textContent=L.cs3n;
-  document.getElementById('cs3d').textContent=L.cs3d;
-  document.getElementById('cs4n').textContent=L.cs4n;
-  document.getElementById('cs4d').textContent=L.cs4d;
-  document.getElementById('closeCoinShop').textContent=L.close;
-  document.getElementById('langTitleTxt').textContent=L.langTitle;
-  document.getElementById('langCloseBtn').textContent=L.close;
-  document.getElementById('streakLbl').textContent=L.streak;
-  document.getElementById('addCoinBtn').textContent='+ '+L.coinShopTitle.replace('💰 ','').substring(0,8);
-  document.getElementById('bestTxt').textContent=L.record+': '+(bestScore||0);
-  buildShop();
+  const l=TR[curLang];
+  setText('startSubt',l.tagline);setText('startBtn',l.play);setText('shopBtnS',l.shop);setText('startHint',l.hint);
+  setText('stBestLbl',l.record);setText('stGamesLbl',l.games);
+  setText('goTitleTxt',l.died);setText('scLblTxt',l.thisGame);setText('newBestTag',l.newRecord);
+  setText('retryBtn',l.retry);setText('shopBtnG',l.goShop);setText('livesBtnG',l.getLives);
+  setText('shopTitleTxt',l.shopTitle);setText('closeShopBtn',l.close);
+  setText('lvTitleTxt',l.livesTitle);setText('lvSubtTxt',l.livesSubt);
+  setText('lvCoinName',l.lvCoinName);setText('lvCoinDesc',l.lvCoinDesc);
+  setText('lvAdName',l.lvAdName);setText('lvAdDesc',l.lvAdDesc);setText('lvAdPrice',l.lvAdFree);
+  setText('lvPremName',l.lvPremName);setText('lvPremDesc',l.lvPremDesc);
+  setText('closeLivesBtn',l.close);setText('coinShopTitle',l.coinShopTitle);setText('coinShopSubt',l.coinShopSubt);
+  setText('cs1n',l.cs1n);setText('cs1d',l.cs1d);setText('cs1p',l.cs1p);
+  setText('cs2n',l.cs2n);setText('cs2d',l.cs2d);setText('cs3n',l.cs3n);setText('cs3d',l.cs3d);
+  setText('cs4n',l.cs4n);setText('cs4d',l.cs4d);setText('closeCoinShop',l.close);
+  setText('langTitleTxt',l.langTitle);setText('langCloseBtn',l.close);setText('streakLbl',l.streak);
+  // Weapon guide button labels
+  const wgBtn=document.getElementById('wgBtnS');if(wgBtn)wgBtn.textContent='⚔️ '+(curLang==='az'?'Silahlar':curLang==='ru'?'Оружия':curLang==='tr'?'Silahlar':curLang==='zh'?'武器':'Weapons');
+  const prBtn=document.getElementById('prizeBtnS');if(prBtn)prBtn.textContent='🏆 '+(curLang==='az'?'Mükafat':curLang==='ru'?'Призы':curLang==='tr'?'Ödül':curLang==='zh'?'奖励':'Prize');
+  buildShop();rui();
 }
+function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
 
-function setLang(l){
-  curLang=l;save();
-  // Highlight selected
+function setLang(code){
+  curLang=code;saveAll();
   document.querySelectorAll('.langOpt').forEach(el=>el.classList.remove('sel'));
   event&&event.target&&event.target.closest&&event.target.closest('.langOpt')&&event.target.closest('.langOpt').classList.add('sel');
   applyLang();
   setTimeout(closeLang,300);
 }
+function openLang(){['startScreen','gameOverScreen','weapGuideScreen','prizeScreen','shopScreen','coinShopScreen'].forEach(hide);show('langScreen');}
+function closeLang(){hide('langScreen');if(dead)show('gameOverScreen');else show('startScreen');}
 
-function openLang(){
-  hide('startScreen');hide('gameOverScreen');
-  show('langScreen');
+// ── WEAPON GUIDE ──
+const WPNS_FULL={
+  laser:{e:'⚡',c:'#00ffee',
+    az:{name:'LAZER',desc:'Oyunçunun üzərindən 60px enli şüa keçir — bütün topları məhv edir.',how:'Tap et — dərhal atılır'},
+    en:{name:'LASER',desc:'A beam fires from your position — destroys all balls within 60px width.',how:'Tap — fires instantly'},
+    ru:{name:'ЛАЗЕР',desc:'Луч стреляет вертикально — уничтожает все шары в радиусе 60px.',how:'Нажми — мгновенный выстрел'},
+    tr:{name:'LAZER',desc:'Oyuncudan dikey bir ışın ateşlenir — 60px genişliğindeki topları yok eder.',how:'Dokun — anında ateşler'},
+    zh:{name:'激光',desc:'从玩家位置发射垂直光束，摧毁60px范围内所有球。',how:'点击 — 立即发射'}},
+  bullet:{e:'🔫',c:'#ffaa00',
+    az:{name:'GÜLLƏ',desc:'3 güllə eyni anda — sola, düz, sağa. Toxunduğu topu partladır.',how:'Tap et — gülləllər yuxarı uçur'},
+    en:{name:'BULLET',desc:'Fires 3 bullets simultaneously — left, straight, and right. Destroys on contact.',how:'Tap — bullets fly upward'},
+    ru:{name:'ПУЛИ',desc:'3 пули одновременно — влево, прямо, вправо. Разрушают при касании.',how:'Нажми — пули летят вверх'},
+    tr:{name:'MERMİ',desc:'3 mermi aynı anda — sol, düz, sağ. Temas ettiği topu patlatır.',how:'Dokun — mermiler yukarı uçar'},
+    zh:{name:'子弹',desc:'同时发射3颗子弹——左、直、右。接触时摧毁目标球。',how:'点击 — 子弹向上飞'}},
+  rocket:{e:'🚀',c:'#ff5500',
+    az:{name:'RAKET',desc:'Barmağınla ekranda bir nöqtəyə tap et — raket ora uçar və 78px radiusda partlayar.',how:'Seç → ekrana tap et (nöqtə seç)'},
+    en:{name:'ROCKET',desc:'Tap anywhere on screen — rocket flies there and explodes in 78px radius.',how:'Select → tap the target point'},
+    ru:{name:'РАКЕТА',desc:'Нажми на экран — ракета летит туда и взрывается в радиусе 78px.',how:'Выбери → нажми точку'},
+    tr:{name:'ROKET',desc:'Ekranda bir noktaya dokun — roket oraya uçar ve 78px yarıçapında patlar.',how:'Seç → hedef noktaya dokun'},
+    zh:{name:'火箭',desc:'点击屏幕任意位置——火箭飞向那里并在78px范围内爆炸。',how:'选择 → 点击目标位置'}},
+  freeze:{e:'❄️',c:'#88ddff',
+    az:{name:'DONDUR',desc:'Bütün topları 3 saniyə dondurur. Donduğu müddətdə sənə toxunmazlar.',how:'Tap et — hamısı donur'},
+    en:{name:'FREEZE',desc:'Freezes all balls for 3 seconds. Frozen balls cannot hurt you.',how:'Tap — all freeze instantly'},
+    ru:{name:'ЗАМОРОЗКА',desc:'Замораживает все шары на 3 секунды. Замороженные не могут причинить вред.',how:'Нажми — все замерзают'},
+    tr:{name:'DONDUR',desc:'Tüm topları 3 saniye dondurur. Donmuş toplar sana zarar veremez.',how:'Dokun — hepsi donar'},
+    zh:{name:'冻结',desc:'将所有球冻结3秒钟。冻结的球无法伤害你。',how:'点击 — 所有球立即冻结'}},
+  bomb:{e:'💣',c:'#ff7700',
+    az:{name:'BOMBA',desc:'Ekrandakı bütün topları eyni anda məhv edir. Çox kütləvi silah!',how:'Tap et — hamısı yox olur'},
+    en:{name:'BOMB',desc:'Destroys every single ball on screen instantly. Maximum area effect!',how:'Tap — everything gone'},
+    ru:{name:'БОМБА',desc:'Мгновенно уничтожает все шары на экране. Максимальный эффект!',how:'Нажми — все исчезает'},
+    tr:{name:'BOMBA',desc:'Ekrandaki tüm topları anında yok eder. Maksimum alan etkisi!',how:'Dokun — hepsi yok olur'},
+    zh:{name:'炸弹',desc:'立即摧毁屏幕上的所有球。最大范围效果！',how:'点击 — 一切消失'}},
+  shield:{e:'🛡️',c:'#4499ff',
+    az:{name:'QALXAN',desc:'4 saniyə tam toxunmazlıq. Bu müddətdə toplar sənə heç bir zərər verə bilməz.',how:'Tap et — qalxan aktivləşir'},
+    en:{name:'SHIELD',desc:'4 seconds of full invincibility. Balls pass right through you.',how:'Tap — shield activates'},
+    ru:{name:'ЩИТ',desc:'4 секунды полной неуязвимости. Шары проходят сквозь тебя.',how:'Нажми — щит активируется'},
+    tr:{name:'KALKAN',desc:'4 saniye tam dokunulmazlık. Toplar sana hiçbir zarar veremez.',how:'Dokun — kalkan aktif'},
+    zh:{name:'盾牌',desc:'4秒完全无敌。球可以穿透你而不造成伤害。',how:'点击 — 盾牌激活'}}
+};
+
+function openWeapGuide(from){
+  hide(from||'startScreen');
+  buildWGList();
+  show('weapGuideScreen');
 }
-function closeLang(){
-  hide('langScreen');
-  if(dead) show('gameOverScreen');
-  else show('startScreen');
+function buildWGList(){
+  const list=document.getElementById('wgList');list.innerHTML='';
+  Object.entries(WPNS_FULL).forEach(([k,wpn])=>{
+    const loc=wpn[curLang]||wpn.en;
+    const stock=ammo[k]||0;
+    const card=document.createElement('div');
+    card.className='wgCard '+(stock>0?'unlocked':'locked');
+    card.style.borderLeftColor=wpn.c;
+    card.style.borderLeftWidth='3px';
+    card.innerHTML=`
+      <div class="wgEmoji">${wpn.e}</div>
+      <div class="wgInfo">
+        <div class="wgName" style="color:${wpn.c}">${loc.name}</div>
+        <div class="wgDesc">${loc.desc}</div>
+        <div class="wgHow">💡 ${loc.how}</div>
+      </div>
+      <div class="wgStock ${stock>0?'has':'none'}">${stock>0?'x'+stock:'—'}</div>`;
+    list.appendChild(card);
+  });
 }
+document.getElementById('closeWgBtn').onclick=()=>{hide('weapGuideScreen');if(dead)show('gameOverScreen');else show('startScreen');};
 
-// ── LANG SCREEN ──
-// Already in HTML, just wired up
+// ── PRIZE SCREEN ──
+const PRIZE_TEXTS={
+  az:{title:'HƏFTƏLIK MÜKAFAT',subt:'ƏN ÇOX XAL QAZANAN QALIB OLUR',cardLbl:'1-Cİ YER MÜKAFATİ',note:'Telegram: @elshan_ds · Mükafat hər bazar ertəsi verilir',timerLbl:'HƏFTƏNIN BITMƏSINƏ QALAN',myScoreLbl:'SƏNİN REKORDUN',
+    rules:[{t:'Oyun oyna, rekord qır',d:'Dodge & Survive-da bu həftə <b>ən yüksək xalı</b> toplayın'},{t:'Avtomatik qeydiyyat',d:'Oynadıqca <b>rekordun saxlanılır</b> — heç bir qeydiyyat lazım deyil'},{t:'Qalib ol, mükafat al',d:'Bazar ertəsi <b>@elshan_ds</b> Telegram-da qalib elan edilir'},{t:'Ödəniş',d:'Qalib 5 USDT alır — <b>TRC20 / TON</b> şəbəkəsi ilə'}]},
+  en:{title:'WEEKLY PRIZE',subt:'HIGHEST SCORE WINS',cardLbl:'1ST PLACE PRIZE',note:'Telegram: @elshan_ds · Prize given every Monday',timerLbl:'TIME LEFT THIS WEEK',myScoreLbl:'YOUR BEST SCORE',
+    rules:[{t:'Play & set a record',d:'Get the <b>highest score</b> in Dodge & Survive this week'},{t:'Auto registered',d:'Your <b>best score is saved</b> as you play — no signup needed'},{t:'Win & claim',d:'Every Monday the winner is announced on <b>@elshan_ds</b> Telegram'},{t:'Payment',d:'Winner gets 5 USDT via <b>TRC20 / TON</b> network'}]},
+  ru:{title:'ЕЖЕНЕДЕЛЬНЫЙ ПРИЗ',subt:'ПОБЕЖДАЕТ НАБРАВШИЙ БОЛЬШЕ ОЧКОВ',cardLbl:'ПРИЗ ЗА 1-Е МЕСТО',note:'Telegram: @elshan_ds · Приз каждый понедельник',timerLbl:'ОСТАЛОСЬ ДО КОНЦА НЕДЕЛИ',myScoreLbl:'ТВОЙ РЕКОРД',
+    rules:[{t:'Играй и ставь рекорд',d:'Набери <b>наибольшее количество очков</b> за эту неделю'},{t:'Авторегистрация',d:'Твой <b>лучший результат сохраняется</b> — регистрация не нужна'},{t:'Победи и получи',d:'Каждый понедельник победитель объявляется на <b>@elshan_ds</b>'},{t:'Оплата',d:'Победитель получает 5 USDT через <b>TRC20 / TON</b>'}]},
+  tr:{title:'HAFTALIK ÖDÜL',subt:'EN YÜKSEK PUAN KAZANIR',cardLbl:'1. ÖDÜLÜ',note:'Telegram: @elshan_ds · Her Pazartesi verilir',timerLbl:'HAFTA BİTİŞİNE KALAN',myScoreLbl:'SENİN REKORU',
+    rules:[{t:'Oyna ve rekor kır',d:'Bu hafta <b>en yüksek puanı</b> topla'},{t:'Otomatik kayıt',d:'Oynadıkça <b>rekoru kaydedilir</b> — kayıt gerekmez'},{t:'Kazan ve al',d:'Her Pazartesi kazanan <b>@elshan_ds</b> Telegram\'da açıklanır'},{t:'Ödeme',d:'Kazanan 5 USDT alır — <b>TRC20 / TON</b>'}]},
+  zh:{title:'每周奖励',subt:'最高分获胜',cardLbl:'第一名奖励',note:'Telegram: @elshan_ds · 每周一发放',timerLbl:'本周剩余时间',myScoreLbl:'你的最高分',
+    rules:[{t:'游玩并创记录',d:'本周在游戏中获得<b>最高分</b>'},{t:'自动登记',d:'游戏时<b>自动保存你的最高分</b>，无需注册'},{t:'获胜并领取',d:'每周一在Telegram <b>@elshan_ds</b>公布获胜者'},{t:'支付',d:'获胜者获得5 USDT，通过<b>TRC20 / TON</b>'}]}
+};
 
-// ── GAME VARS ──
-let state='start';
+let prizeTimerIv=null;
+function openPrize(from){
+  hide(from||'startScreen');
+  buildPrizeScreen();
+  show('prizeScreen');
+  startPrizeTimer();
+}
+function buildPrizeScreen(){
+  const pt=PRIZE_TEXTS[curLang]||PRIZE_TEXTS.en;
+  setText('prizeTitleTxt',pt.title);
+  setText('prizeSubtTxt',pt.subt);
+  setText('prizeCardLbl',pt.cardLbl);
+  setText('prizeNoteTxt',pt.note);
+  setText('ptLabelTxt',pt.timerLbl);
+  setText('pmsLabelTxt',pt.myScoreLbl);
+  setText('pmsVal',bestScore);
+  // Rules
+  const rc=document.getElementById('prizeRulesCont');rc.innerHTML='';
+  pt.rules.forEach((r,i)=>{
+    const div=document.createElement('div');div.className='prizeRule';
+    div.innerHTML=`<div class="pruleNum">${i+1}</div><div class="pruleTxt"><b>${r.t}</b><br>${r.d}</div>`;
+    rc.appendChild(div);
+  });
+}
+function startPrizeTimer(){
+  if(prizeTimerIv)clearInterval(prizeTimerIv);
+  function tick(){
+    const now=new Date();
+    const day=now.getDay(); // 0=Sun,1=Mon
+    const msToMonday=((7-day+1)%7||7)*864e5 - now.getHours()*36e5 - now.getMinutes()*6e4 - now.getSeconds()*1e3;
+    const h=Math.floor(msToMonday/36e5)%24;
+    const m=Math.floor(msToMonday/6e4)%60;
+    const s=Math.floor(msToMonday/1e3)%60;
+    const d=Math.floor(msToMonday/864e5);
+    setText('prizeCountdown',(d>0?d+'g ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'));
+  }
+  tick();prizeTimerIv=setInterval(tick,1000);
+}
+document.getElementById('closePrizeBtn').onclick=()=>{
+  if(prizeTimerIv){clearInterval(prizeTimerIv);prizeTimerIv=null;}
+  hide('prizeScreen');if(dead)show('gameOverScreen');else show('startScreen');
+};
+
+// ── GAME STATE ──
+let state='start',dead=false;
 let score,lives,combo,comboTimer,frame,level;
 let balls,parts,stars,drops,projs,exps;
 let player,rafId,lastTime;
-let inv,invT,dead;
+let inv,invT;
 let streak,streakMax;
 let shake,shakeT;
 let selWeapon=null;
 let frozenT=0;
-let bgPhase=0;
+let bgHue=0;
 let rocketAimX=W/2,rocketAimY=100;
 
-// stars
+// Stars
 stars=[];
-for(let i=0;i<100;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+0.2,spd:Math.random()*0.45+0.08,a:Math.random()*0.65+0.2,tw:Math.random()*Math.PI*2});
+for(let i=0;i<110;i++) stars.push({x:Math.random()*360,y:Math.random()*640,r:Math.random()*1.6+0.2,spd:Math.random()*0.4+0.08,a:Math.random()*0.65+0.2,tw:Math.random()*Math.PI*2});
 
-const WPNS={
-  laser: {e:'⚡',c:'#00ffee'},
-  bullet:{e:'🔫',c:'#ffaa00'},
-  rocket:{e:'🚀',c:'#ff5500'},
-  freeze:{e:'❄️',c:'#88ddff'},
-  bomb:  {e:'💣',c:'#ff7700'},
-  shield:{e:'🛡️',c:'#4499ff'},
-};
-
-const SHOP_KEYS=[
-  {k:'laser', e:'⚡',p:80, g:{laser:3}},
-  {k:'bullet',e:'🔫',p:60, g:{bullet:5}},
-  {k:'rocket',e:'🚀',p:100,g:{rocket:3}},
-  {k:'freeze',e:'❄️',p:90, g:{freeze:3}},
-  {k:'bomb',  e:'💣',p:120,g:{bomb:2}},
-  {k:'shield',e:'🛡️',p:70, g:{shield:3}},
-  {k:'life',  e:'❤️',p:150,g:{life:1}},
-  {k:'coins', e:'💰',p:0,  g:{coins:200},free:true},
-];
-
-const LVLS=[
-  {b0:'#060616',b1:'#0a0422',ac:'#5566ff',nm:'KOSMOZ'},
-  {b0:'#060616',b1:'#0a0422',ac:'#5566ff',nm:'KOSMOZ'},
-  {b0:'#060616',b1:'#0a0422',ac:'#5566ff',nm:'KOSMOZ'},
-  {b0:'#120200',b1:'#1a0500',ac:'#ff5500',nm:'LAVA'},
-  {b0:'#120200',b1:'#1a0500',ac:'#ff5500',nm:'LAVA'},
-  {b0:'#120200',b1:'#1a0500',ac:'#ff5500',nm:'LAVA'},
-  {b0:'#010c12',b1:'#001318',ac:'#00ddff',nm:'BUZLAR'},
-  {b0:'#010c12',b1:'#001318',ac:'#00ddff',nm:'BUZLAR'},
-  {b0:'#010c12',b1:'#001318',ac:'#00ddff',nm:'BUZLAR'},
-  {b0:'#080010',b1:'#0e0008',ac:'#ff00ff',nm:'XAOS 💀'},
-];
-function lcfg(l){return LVLS[Math.min(l-1,LVLS.length-1)];}
-
-// ── UI REFRESH ──
-function rui(){
-  document.getElementById('bv')&&(document.getElementById('bv').textContent=bestScore);
-  document.getElementById('stBest').textContent=bestScore;
-  document.getElementById('stGames').textContent=totalGames;
-  document.getElementById('stCoins').textContent=coins;
-  document.getElementById('coinVal').textContent=coins;
-  document.getElementById('shopCoinVal').textContent=coins;
-  document.getElementById('bestTxt').textContent=t('record')+': '+bestScore;
+// ── LEVEL CONFIGS ──
+// BG changes every level smoothly via hue shift
+function getLevelBG(lv){
+  // Each level zone has a distinct look
+  if(lv<=3) return {h1:'#04041a',h2:'#080222',ac:'#5566ff',name:'KOSMOZ'};
+  if(lv<=6) return {h1:'#1a0200',h2:'#120000',ac:'#ff4400',name:'LAVA'};
+  if(lv<=9) return {h1:'#001218',h2:'#001a22',ac:'#00ddff',name:'BUZLAR'};
+  return {h1:null,h2:null,ac:'#ff00ff',name:'XAOS 💀'}; // hue-shift
 }
 
-// ── SHOP ──
+// ── WEAPONS ──
+const WPNS={laser:{e:'⚡',c:'#00ffee'},bullet:{e:'🔫',c:'#ffaa00'},rocket:{e:'🚀',c:'#ff5500'},freeze:{e:'❄️',c:'#88ddff'},bomb:{e:'💣',c:'#ff7700'},shield:{e:'🛡️',c:'#4499ff'}};
+
+// ── SHOP DATA ──
+const SHOP_KEYS=[
+  {k:'laser',e:'⚡',p:80,g:{laser:3}},{k:'bullet',e:'🔫',p:60,g:{bullet:5}},
+  {k:'rocket',e:'🚀',p:100,g:{rocket:3}},{k:'freeze',e:'❄️',p:90,g:{freeze:3}},
+  {k:'bomb',e:'💣',p:120,g:{bomb:2}},{k:'shield',e:'🛡️',p:70,g:{shield:3}},
+  {k:'life',e:'❤️',p:150,g:{life:1}},{k:'coins',e:'💰',p:0,g:{coins:200},free:true}
+];
+
+// ── UI ──
+function rui(){
+  setText('stBest',bestScore);setText('stGames',totalGames);setText('stCoins',coins);
+  setText('coinVal',coins);setText('shopCoinVal',coins);
+  setText('bestTxt',L('record')+': '+bestScore);
+}
+
 function buildShop(){
-  const g=document.getElementById('shopGrid');
-  if(!g) return;
+  const g=document.getElementById('shopGrid');if(!g)return;
   g.innerHTML='';
-  const items=T[curLang].shopItems;
+  const items=TR[curLang].shopItems;
   SHOP_KEYS.forEach((sk,i)=>{
     const itxt=items[i]||{n:sk.k,d:''};
-    const owned=sk.g.laser?ammo.laser:sk.g.bullet?ammo.bullet:sk.g.rocket?ammo.rocket:
-      sk.g.freeze?ammo.freeze:sk.g.bomb?ammo.bomb:sk.g.shield?ammo.shield:0;
-    const d=document.createElement('div');
-    d.className='sItem';
-    d.innerHTML=`<span class="ie">${sk.e}</span><div class="inm">${itxt.n}</div><div class="idc">${itxt.d}</div>
-      <div class="ipr">${sk.free?t('cs1p'):'💰 '+sk.p}</div>${owned>0?`<div class="ist">x${owned}</div>`:''}`;
-    d.onclick=()=>buy(sk);
-    g.appendChild(d);
+    const owned=sk.g.laser?ammo.laser:sk.g.bullet?ammo.bullet:sk.g.rocket?ammo.rocket:sk.g.freeze?ammo.freeze:sk.g.bomb?ammo.bomb:sk.g.shield?ammo.shield:0;
+    const d=document.createElement('div');d.className='sItem';
+    d.innerHTML=`<span class="ie">${sk.e}</span><div class="inm">${itxt.n}</div><div class="idc">${itxt.d}</div><div class="ipr">${sk.free?L('cs1p'):'💰 '+sk.p}</div>${owned>0?`<div class="ist">x${owned}</div>`:''}`;
+    d.onclick=()=>buy(sk);g.appendChild(d);
   });
 }
 function buy(sk){
-  if(sk.free){adSim(()=>{coins+=200;save();rui();buildShop();floatC(t('bought'),'#44ff88');});return;}
-  if(coins<sk.p){floatC(t('insufficientCoins'),'#ff4444');return;}
+  if(sk.free){adSim(()=>{coins+=200;saveAll();rui();buildShop();floatC(L('bought'),'#44ff88');});return;}
+  if(coins<sk.p){floatC(L('insufficientCoins'),'#ff4444');return;}
   coins-=sk.p;
-  if(sk.g.laser)  ammo.laser+=sk.g.laser;
-  if(sk.g.bullet) ammo.bullet+=sk.g.bullet;
-  if(sk.g.rocket) ammo.rocket+=sk.g.rocket;
-  if(sk.g.freeze) ammo.freeze+=sk.g.freeze;
-  if(sk.g.bomb)   ammo.bomb+=sk.g.bomb;
-  if(sk.g.shield) ammo.shield+=sk.g.shield;
-  if(sk.g.life)   lives=Math.min(5,(lives||1)+1);
-  save();rui();buildShop();floatC(t('bought'),'#44ff88');
+  if(sk.g.laser)ammo.laser+=sk.g.laser;if(sk.g.bullet)ammo.bullet+=sk.g.bullet;
+  if(sk.g.rocket)ammo.rocket+=sk.g.rocket;if(sk.g.freeze)ammo.freeze+=sk.g.freeze;
+  if(sk.g.bomb)ammo.bomb+=sk.g.bomb;if(sk.g.shield)ammo.shield+=sk.g.shield;
+  if(sk.g.life&&lives!==undefined)lives=Math.min(5,lives+1);
+  saveAll();rui();buildShop();floatC(L('bought'),'#44ff88');
+  if(state==='playing')updateLives();
 }
 
 // ── COIN SHOP ──
-function openCoinShop(){
-  const from=dead?'gameOverScreen':'startScreen';
-  hide(from);hide('shopScreen');
-  show('coinShopScreen');
-}
-document.getElementById('cs1').onclick=()=>{
-  adSim(()=>{coins+=200;save();rui();floatC('💰 +200!','#ffcc00');});
-};
-document.getElementById('cs2').onclick=()=>{
-  // Simulate purchase
-  coins+=500;save();rui();floatC('💰 +500!','#ffcc00');
-  document.getElementById('coinShopScreen').style.display='none';
-  if(dead) show('gameOverScreen'); else show('startScreen');
-};
-document.getElementById('cs3').onclick=()=>{
-  coins+=1500;save();rui();floatC('💰 +1500!','#ffcc00');
-  document.getElementById('coinShopScreen').style.display='none';
-  if(dead) show('gameOverScreen'); else show('startScreen');
-};
-document.getElementById('cs4').onclick=()=>{
-  coins+=3500;save();rui();floatC('💰 +3500!','#ffcc00');
-  document.getElementById('coinShopScreen').style.display='none';
-  if(dead) show('gameOverScreen'); else show('startScreen');
-};
-document.getElementById('closeCoinShop').onclick=()=>{
-  hide('coinShopScreen');
-  if(dead) show('gameOverScreen'); else if(document.getElementById('shopScreen').style.display==='flex') show('shopScreen'); else show('startScreen');
-};
+function openCoinShop(){hide('startScreen');hide('gameOverScreen');hide('shopScreen');show('coinShopScreen');}
+document.getElementById('cs1').onclick=()=>{adSim(()=>{coins+=200;saveAll();rui();floatC('💰 +200!','#ffcc00');});};
+function coinPack(amt){coins+=amt;saveAll();rui();floatC('💰 +'+amt+'!','#ffcc00');hide('coinShopScreen');if(dead)show('gameOverScreen');else show('startScreen');}
+document.getElementById('cs2').onclick=()=>coinPack(500);
+document.getElementById('cs3').onclick=()=>coinPack(1500);
+document.getElementById('cs4').onclick=()=>coinPack(3500);
+document.getElementById('closeCoinShop').onclick=()=>{hide('coinShopScreen');if(dead)show('gameOverScreen');else show('startScreen');};
 
 // ── AD SIM ──
 function adSim(cb){
   const d=document.createElement('div');
-  d.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,0.96);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22px;';
-  d.innerHTML=`<div style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:#fff;margin-bottom:8px;">📺 ${t('lvAdName')}</div>
-    <div style="color:rgba(255,255,255,0.35);font-size:12px;letter-spacing:2px;margin-bottom:16px;">Loading...</div>
-    <div style="width:180px;height:4px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;">
-      <div id="adf" style="height:100%;width:0%;background:#ffcc00;transition:width 4.8s linear;"></div>
-    </div>
-    <div id="adt" style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#ffcc00;margin-top:12px;">5</div>`;
+  d.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,0.97);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;';
+  d.innerHTML=`<div style="font-family:Bebas Neue,sans-serif;font-size:28px;color:#fff;margin-bottom:8px;">📺 ${L('lvAdName')}</div>
+  <div style="color:rgba(255,255,255,0.3);font-size:11px;letter-spacing:2px;margin-bottom:14px;">Loading...</div>
+  <div style="width:160px;height:4px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;"><div id="adF" style="height:100%;width:0%;background:#ffcc00;transition:width 4.8s linear;"></div></div>
+  <div id="adT" style="font-family:Bebas Neue,sans-serif;font-size:26px;color:#ffcc00;margin-top:10px;">5</div>`;
   document.getElementById('gw').appendChild(d);
-  setTimeout(()=>{const el=document.getElementById('adf');if(el)el.style.width='100%';},50);
-  let t2=5;
-  const iv=setInterval(()=>{t2--;const el=document.getElementById('adt');if(el)el.textContent=t2;if(t2<=0){clearInterval(iv);d.remove();cb();}},1000);
+  setTimeout(()=>{const e=document.getElementById('adF');if(e)e.style.width='100%';},60);
+  let n=5;const iv=setInterval(()=>{n--;const e=document.getElementById('adT');if(e)e.textContent=n;if(n<=0){clearInterval(iv);d.remove();cb();}},1000);
 }
 
 // ── WEAPON BAR ──
 function buildWBar(){
-  const bar=document.getElementById('weaponRow');
-  bar.innerHTML='';
+  const bar=document.getElementById('weaponRow');bar.innerHTML='';
   Object.keys(WPNS).forEach(k=>{
-    const cnt=ammo[k]||0;
-    if(cnt<=0) return;
-    const btn=document.createElement('div');
-    btn.className='wbtn'+(selWeapon===k?' active':'');
+    const cnt=ammo[k]||0;if(cnt<=0)return;
+    const btn=document.createElement('div');btn.className='wbtn'+(selWeapon===k?' active':'');
     btn.innerHTML=`<span>${WPNS[k].e}</span><span class="wcount">${cnt}</span>`;
-    btn.onclick=()=>{
-      if(state!=='playing') return;
-      if(selWeapon===k){selWeapon=null;hideTip();}
-      else{selWeapon=k;const wpnTips=T[curLang].wpns;showTip(wpnTips[k]||k);}
-      buildWBar();
-    };
+    btn.onclick=()=>{if(state!=='playing')return;if(selWeapon===k){selWeapon=null;hideTip();}else{selWeapon=k;showTip(TR[curLang].wpns[k]||k);}buildWBar();};
     bar.appendChild(btn);
   });
 }
-function showTip(txt){
-  const el=document.getElementById('weapTip');el.textContent=txt;el.style.opacity='1';
-  clearTimeout(window._tipT);window._tipT=setTimeout(()=>hideTip(),2200);
-}
+function showTip(txt){const e=document.getElementById('weapTip');e.textContent=txt;e.style.opacity='1';clearTimeout(window._tipT);window._tipT=setTimeout(hideTip,2000);}
 function hideTip(){document.getElementById('weapTip').style.opacity='0';}
 
 // ── BUTTONS ──
@@ -662,272 +844,371 @@ document.getElementById('retryBtn').onclick=startCD;
 document.getElementById('shopBtnS').onclick=()=>openShop('startScreen');
 document.getElementById('shopBtnG').onclick=()=>openShop('gameOverScreen');
 document.getElementById('closeShopBtn').onclick=closeShop;
+document.getElementById('wgBtnS').onclick=()=>openWeapGuide('startScreen');
+document.getElementById('prizeBtnS').onclick=()=>openPrize('startScreen');
 document.getElementById('livesBtnG').onclick=()=>{hide('gameOverScreen');show('livesScreen');};
+// lbBtnG wired after Firebase loads
+document.addEventListener('DOMContentLoaded',()=>{
+  const g=document.getElementById('lbBtnG');
+  if(g)g.onclick=()=>{if(window.openLbFromGO)window.openLbFromGO();};
+});
 document.getElementById('closeLivesBtn').onclick=()=>{hide('livesScreen');show('gameOverScreen');};
 document.getElementById('lvCoin').onclick=()=>{
-  if(coins>=50){coins-=50;lives=Math.min(5,(lives||0)+1);save();rui();updateLives();hide('livesScreen');startCD();}
-  else floatC(t('insufficientCoins'),'#ff4444');
+  if(coins>=50){coins-=50;lives=Math.min(5,(lives||0)+1);saveAll();rui();updateLives();hide('livesScreen');startCD();}
+  else floatC(L('insufficientCoins'),'#ff4444');
 };
-document.getElementById('lvAd').onclick=()=>{adSim(()=>{lives=Math.min(5,(lives||0)+1);save();updateLives();hide('livesScreen');startCD();});};
-document.getElementById('lvPrem').onclick=()=>{lives=Math.min(5,(lives||0)+3);save();updateLives();hide('livesScreen');floatC('👑 +3!','#ffcc00');setTimeout(startCD,600);};
+document.getElementById('lvAd').onclick=()=>{adSim(()=>{lives=Math.min(5,(lives||0)+1);saveAll();updateLives();hide('livesScreen');startCD();});};
+document.getElementById('lvPrem').onclick=()=>{lives=Math.min(5,(lives||0)+3);saveAll();updateLives();hide('livesScreen');floatC('👑 +3!','#ffcc00');setTimeout(startCD,600);};
 
 function show(id){document.getElementById(id).style.display='flex';}
 function hide(id){document.getElementById(id).style.display='none';}
 function openShop(from){hide(from);buildShop();show('shopScreen');}
-function closeShop(){
-  hide('shopScreen');
-  if(dead) show('gameOverScreen');
-  else show('startScreen');
-}
+function closeShop(){hide('shopScreen');if(dead)show('gameOverScreen');else show('startScreen');}
 
+// ── COUNTDOWN ──
 function startCD(){
-  ['startScreen','gameOverScreen','livesScreen','shopScreen','langScreen','coinShopScreen'].forEach(id=>hide(id));
-  show('cdScreen');
-  let n=3;document.getElementById('cdNum').textContent=n;
+  ['startScreen','gameOverScreen','livesScreen','shopScreen','langScreen','coinShopScreen','weapGuideScreen','prizeScreen','lbScreen'].forEach(hide);
+  const cds=document.getElementById('cdScreen');cds.style.display='flex';
+  let n=3;setText('cdNum',n);
   const iv=setInterval(()=>{
     n--;
-    if(n<=0){clearInterval(iv);hide('cdScreen');startGame();}
-    else{const el=document.getElementById('cdNum');el.textContent=n===1?t('cdGo'):n;el.style.animation='none';void el.offsetWidth;el.style.animation='cdPop 0.75s ease-out';}
+    if(n<=0){clearInterval(iv);cds.style.display='none';startGame();}
+    else{const e=document.getElementById('cdNum');e.textContent=n===1?L('cdGo'):n;e.style.animation='none';void e.offsetWidth;e.style.animation='cdPop 0.75s ease-out';}
   },900);
 }
 
-function initPlayer(){player={x:W/2,y:H-120,r:17,tx:W/2,trail:[]};}
+// ── INIT PLAYER ──
+function initPlayer(){player={x:180,y:520,r:17,tx:180,trail:[]};}
 
+// ── START GAME ──
 function startGame(){
   initPlayer();
   balls=[];parts=[];drops=[];projs=[];exps=[];
-  score=0;lives=Math.max(lives||1,1);combo=0;comboTimer=0;
-  frame=0;level=1;streak=0;streakMax=10;
+  score=0;
+  lives=3; // ALWAYS start with 3 lives
+  combo=0;comboTimer=0;
+  frame=0;level=1;streak=0;streakMax=12;
   inv=false;invT=0;dead=false;
-  shake=0;shakeT=0;frozenT=0;bgPhase=0;
+  shake=0;shakeT=0;frozenT=0;bgHue=0;
   selWeapon=null;hideTip();
   state='playing';totalGames++;
-  localStorage.setItem('ds3_games',totalGames);
-  save();rui();updateLives();buildWBar();
-  document.getElementById('score').textContent='0';
+  saveAll();rui();updateLives();buildWBar();
+  setText('score','0');
   document.getElementById('comboDisp').style.opacity='0';
-  document.getElementById('levelBadge').textContent='LVL 1';
+  setText('levelBadge','LVL 1');
   document.getElementById('streakFill').style.width='0%';
-  if(rafId) cancelAnimationFrame(rafId);
+  if(rafId)cancelAnimationFrame(rafId);
   lastTime=performance.now();
   rafId=requestAnimationFrame(loop);
 }
 
-// ── SPAWN BALL ──
-function spawnBall(){
-  const fz=frozenT>0;
-  const spd=(2.5+level*0.65+Math.random()*0.9)*(fz?0.06:1);
-  const cfg=lcfg(level);
-
-  if(level>=8&&Math.random()<0.16){balls.push({x:W/2,y:-22,r:20,spd:spd*0.72,c:'#ff00ff',pts:4,zz:true,zzd:1,zzs:3.5+level*0.22,age:0,done:false});return;}
-  if(level>=8&&Math.random()<0.11){balls.push({x:Math.random()*(W-60)+30,y:-18,r:17,spd:spd*0.78,c:'#ff9900',pts:2,split:true,age:0,done:false,wb:0,wa:0});return;}
-  if(level>=10&&Math.random()<0.09){balls.push({x:Math.random()*(W-90)+45,y:-38,r:36,spd:spd*0.42,c:'#ff0000',pts:6,giant:true,age:0,done:false,wb:0,wa:0});return;}
-  if(level>=10&&Math.random()<0.14){balls.push({x:Math.random()*(W-40)+20,y:-16,r:12,spd:spd*0.58,c:'#ff44ff',pts:3,homing:true,vx:0,age:0,done:false,wb:0,wa:0});return;}
-  if(level>=4&&Math.random()<0.18){balls.push({x:player.x+(Math.random()-0.5)*130,y:-16,r:13,spd:spd*0.86,c:cfg.ac,pts:2,age:0,done:false,wb:0,wa:0});return;}
-  if(level>=6&&Math.random()<0.15){
-    const cnt=2+Math.floor(Math.random()*3);const gap=W/(cnt+1);
-    for(let i=0;i<cnt;i++) balls.push({x:gap*(i+1),y:-12-Math.random()*35,r:12,spd,c:cfg.ac,pts:2,age:0,done:false,wb:0,wa:0});
-    return;
+// ── UPDATE LIVES ──
+function updateLives(){
+  for(let i=1;i<=3;i++){
+    const h=document.getElementById('h'+i);
+    if(h)h.classList.toggle('lost',i>lives);
   }
-  const TP=[{c:'#ff2244',r:14,s:spd,p:1},{c:'#ff8800',r:10,s:spd*1.2,p:2},{c:'#cc00ff',r:19,s:spd*0.8,p:1},{c:'#00ffcc',r:8,s:spd*1.42,p:3},{c:cfg.ac,r:12,s:spd*1.1,p:2}];
-  const tp=TP[Math.floor(Math.random()*TP.length)];
-  balls.push({x:Math.random()*(W-40)+20,y:-tp.r,r:tp.r,spd:tp.s,c:tp.c,pts:tp.p,wb:Math.random()*2-1,wa:Math.random()*2.5,age:0,done:false});
 }
 
+// ── SPAWNS ──
+function spawnBall(){
+  const cfg=getLevelBG(level);
+  const baseSpd=2.4+level*0.6+Math.random()*0.8;
+
+  if(level>=8&&Math.random()<0.14){
+    balls.push({x:180,y:-22,r:20,spd:baseSpd*0.68,c:'#ff00ff',pts:4,zz:true,zzd:1,zzs:3.2+level*0.2,age:0,done:false});return;
+  }
+  if(level>=8&&Math.random()<0.09){
+    balls.push({x:Math.random()*280+40,y:-18,r:16,spd:baseSpd*0.75,c:'#ff9900',pts:2,split:true,age:0,done:false,wb:0,wa:0});return;
+  }
+  if(level>=10&&Math.random()<0.07){
+    balls.push({x:Math.random()*260+50,y:-38,r:34,spd:baseSpd*0.38,c:'#ff0000',pts:6,giant:true,age:0,done:false,wb:0,wa:0});return;
+  }
+  if(level>=10&&Math.random()<0.11){
+    balls.push({x:Math.random()*300+30,y:-16,r:12,spd:baseSpd*0.55,c:'#ff44ff',pts:3,homing:true,vx:0,age:0,done:false,wb:0,wa:0});return;
+  }
+  if(level>=4&&Math.random()<0.15){
+    balls.push({x:player.x+(Math.random()-0.5)*120,y:-16,r:13,spd:baseSpd*0.88,c:cfg.ac,pts:2,age:0,done:false,wb:0,wa:0});return;
+  }
+  if(level>=6&&Math.random()<0.12){
+    const cnt=2+Math.floor(Math.random()*2);const gap=360/(cnt+1);
+    for(let i=0;i<cnt;i++)balls.push({x:gap*(i+1),y:-12-Math.random()*30,r:12,spd:baseSpd,c:cfg.ac,pts:2,age:0,done:false,wb:0,wa:0});
+    return;
+  }
+  const TP=[{c:'#ff2244',r:14,s:baseSpd,p:1},{c:'#ff8800',r:10,s:baseSpd*1.18,p:2},{c:'#cc00ff',r:18,s:baseSpd*0.78,p:1},{c:'#00ffcc',r:8,s:baseSpd*1.4,p:3},{c:cfg.ac,r:12,s:baseSpd*1.1,p:2}];
+  const tp=TP[Math.floor(Math.random()*TP.length)];
+  balls.push({x:Math.random()*300+30,y:-tp.r,r:tp.r,spd:tp.s,c:tp.c,pts:tp.p,wb:Math.random()*2-1,wa:Math.random()*2.2,age:0,done:false});
+}
+
+// ── DROPS — very rare ──
 function spawnDrop(){
   const DT=[{e:'💊',c:'#ff4488',tp:'health'},{e:'💰',c:'#ffcc00',tp:'coins'},{e:'⚡',c:'#00ffee',tp:'laser'},{e:'🔫',c:'#ffaa00',tp:'bullet'},{e:'🚀',c:'#ff5500',tp:'rocket'},{e:'❄️',c:'#88ddff',tp:'freeze'},{e:'💣',c:'#ff7700',tp:'bomb'},{e:'🛡️',c:'#4499ff',tp:'shield'}];
   const dt=DT[Math.floor(Math.random()*DT.length)];
-  drops.push({x:Math.random()*(W-60)+30,y:-20,r:14,spd:1.0,...dt,age:0,bob:Math.random()*Math.PI*2});
+  drops.push({x:Math.random()*280+40,y:-20,r:14,spd:1.1,...dt,age:0,bob:Math.random()*Math.PI*2});
 }
+
 function collectDrop(d){
   flash(d.c+'44');
-  for(let i=0;i<3;i++) spawnParts(d.x,d.y,d.c,16);
+  spawnParts(d.x,d.y,d.c,18);
   if(d.tp==='health'){lives=Math.min(5,lives+1);updateLives();float2(d.x,d.y,'❤️ +1','#ff4488',22);}
-  else if(d.tp==='coins'){coins+=25;save();rui();float2(d.x,d.y,'💰 +25','#ffcc00',20);}
-  else if(ammo[d.tp]!==undefined){ammo[d.tp]++;save();buildWBar();float2(d.x,d.y,WPNS[d.tp].e+' +1',WPNS[d.tp].c,20);}
+  else if(d.tp==='coins'){coins+=30;saveAll();rui();float2(d.x,d.y,'💰 +30','#ffcc00',20);}
+  else if(ammo[d.tp]!==undefined){ammo[d.tp]++;saveAll();buildWBar();float2(d.x,d.y,WPNS[d.tp].e+' +1',WPNS[d.tp].c,20);}
 }
 
 function spawnParts(x,y,c,n){
-  for(let i=0;i<n;i++){const a=(Math.PI*2/n)*i+Math.random()*0.4,s=Math.random()*6+1;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:Math.random()*4+2,c,life:1,dec:Math.random()*0.024+0.014});}
+  for(let i=0;i<n;i++){const a=(Math.PI*2/n)*i+Math.random()*0.4,s=Math.random()*5.5+1;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:Math.random()*3.5+1.5,c,life:1,dec:Math.random()*0.022+0.012});}
 }
 function addExp(x,y,c,r){exps.push({x,y,c,mr:r,life:1});}
 
-// ── FIRE ──
+// ── FIRE WEAPON ──
 function fire(tx,ty){
-  if(!selWeapon||!ammo[selWeapon]) return;
-  const w=WPNS[selWeapon];
-  ammo[selWeapon]--;save();
-  flash(w.c+'44');hideTip();
+  if(!selWeapon||!ammo[selWeapon])return;
+  const w=WPNS[selWeapon];ammo[selWeapon]--;saveAll();flash(w.c+'44');hideTip();
   const sw=selWeapon;selWeapon=null;buildWBar();
   if(sw==='laser'){
-    balls=balls.filter(b=>{if(Math.abs(b.x-player.x)<60){spawnParts(b.x,b.y,b.c,10);score+=b.pts;updScore();return false;}return true;});
-    projs.push({tp:'laser',x:player.x,life:30,c:w.c});
-  } else if(sw==='bullet'){
-    for(let i=-1;i<=1;i++) projs.push({tp:'bullet',x:player.x+i*10,y:player.y-16,vx:i*2.5,vy:-14,r:5,c:w.c,life:65});
-  } else if(sw==='rocket'){
-    const dx=tx-player.x,dy=ty-player.y,dist=Math.sqrt(dx*dx+dy*dy)||1,spd=12;
-    projs.push({tp:'rocket',x:player.x,y:player.y,vx:(dx/dist)*spd,vy:(dy/dist)*spd,c:w.c,life:130,er:80,ang:Math.atan2(dy,dx)});
-  } else if(sw==='freeze'){
-    frozenT=190;float2(W/2,H/2,'❄️','#88ddff',28);flash('#88ddff44');
-  } else if(sw==='bomb'){
+    balls=balls.filter(b=>{if(Math.abs(b.x-player.x)<58){spawnParts(b.x,b.y,b.c,10);score+=b.pts;updScore();return false;}return true;});
+    projs.push({tp:'laser',x:player.x,life:28,c:w.c});
+  }else if(sw==='bullet'){
+    for(let i=-1;i<=1;i++)projs.push({tp:'bullet',x:player.x+i*9,y:player.y-15,vx:i*2.4,vy:-13,r:5,c:w.c,life:60});
+  }else if(sw==='rocket'){
+    const dx=tx-player.x,dy=ty-player.y,dist=Math.sqrt(dx*dx+dy*dy)||1,spd=11;
+    projs.push({tp:'rocket',x:player.x,y:player.y,vx:(dx/dist)*spd,vy:(dy/dist)*spd,c:w.c,life:120,er:78,ang:Math.atan2(dy,dx)});
+  }else if(sw==='freeze'){
+    frozenT=185;float2(180,320,'❄️ DONDURULDU!','#88ddff',20);flash('#88ddff55');
+  }else if(sw==='bomb'){
     balls.forEach(b=>{spawnParts(b.x,b.y,b.c,8);score+=b.pts;});balls=[];
-    addExp(W/2,H/2,'#ff7700',230);updScore();float2(W/2,H/2,'💣 BOOM!','#ff7700',26);shake=16;shakeT=38;
-  } else if(sw==='shield'){
-    inv=true;invT=230;float2(W/2,H/2,'🛡️','#4499ff',28);
+    addExp(180,320,'#ff7700',240);updScore();float2(180,280,'💣 BOOM!','#ff7700',28);shake=18;shakeT=40;
+  }else if(sw==='shield'){
+    inv=true;invT=240;float2(180,300,'🛡️','#4499ff',32);
   }
 }
 
 // ── UTILS ──
-function flash(c){const el=document.getElementById('powerFlash');el.style.background=c;el.style.opacity='1';setTimeout(()=>el.style.opacity='0',140);}
+function flash(c){const e=document.getElementById('powerFlash');e.style.background=c;e.style.opacity='1';setTimeout(()=>e.style.opacity='0',140);}
 function float2(x,y,txt,c,sz){
   const d=document.createElement('div');d.className='ft';d.textContent=txt;
-  d.style.left=(x-60)+'px';d.style.top=y+'px';d.style.color=c||'#fff';
+  d.style.left=(x-55)+'px';d.style.top=y+'px';d.style.color=c||'#fff';
   if(sz)d.style.fontSize=sz+'px';
   document.getElementById('gw').appendChild(d);setTimeout(()=>d.remove(),900);
 }
-function floatC(txt,c){float2(W/2-60,H/2-30,txt,c);}
-function updateLives(){for(let i=1;i<=3;i++) document.getElementById('h'+i).classList.toggle('lost',i>lives);}
-function updScore(){const el=document.getElementById('score');el.textContent=score;el.style.transform='scale(1.18)';setTimeout(()=>el.style.transform='scale(1)',90);}
-function updCombo(){document.getElementById('cv').textContent=combo;document.getElementById('comboDisp').style.opacity=combo>=3?'1':'0';}
+function floatC(txt,c){float2(170,300,txt,c);}
+function updScore(){const e=document.getElementById('score');e.textContent=score;e.style.transform='scale(1.2)';setTimeout(()=>e.style.transform='scale(1)',90);}
+function updCombo(){setText('cv',combo);document.getElementById('comboDisp').style.opacity=combo>=3?'1':'0';}
 
 // ── GAME OVER ──
 function gameOver(){
-  if(dead) return;dead=true;state='over';
+  if(dead)return;dead=true;state='over';
   if(rafId){cancelAnimationFrame(rafId);rafId=null;}
-  if(navigator.vibrate) navigator.vibrate([120,60,120]);
-  const isNew=score>bestScore;if(isNew) bestScore=score;
-  coins+=Math.floor(score/5);save();rui();
-  document.getElementById('finalScore').textContent=score;
-  document.getElementById('newBestTag').style.display=isNew?'block':'none';
-  document.getElementById('newBestTag').textContent=t('newRecord');
-  const motArr=T[curLang].motives;
+  if(navigator.vibrate)navigator.vibrate([120,60,120]);
+  const isNew=score>bestScore;if(isNew)bestScore=score;
+  coins+=Math.floor(score/5);saveAll();rui();
+  setText('finalScore',score);
+  const nb=document.getElementById('newBestTag');nb.style.display=isNew?'block':'none';nb.textContent=L('newRecord');
+  const motArr=TR[curLang].motives;
   const earned=Math.floor(score/5);
-  const msg=isNew?T[curLang].newRecord.replace('🏆 ',''):score>=bestScore*0.85?motArr[0]:motArr[Math.floor(Math.random()*motArr.length)];
-  document.getElementById('motTxt').textContent=msg+(earned>0?' (+'+earned+'💰)':'');
+  const msg=isNew?TR[curLang].newRecord.replace('🏆 ',''):motArr[Math.floor(Math.random()*motArr.length)];
+  setText('motTxt',msg+(earned>0?' (+'+earned+'💰)':''));
   flash('#ff224455');
-  setTimeout(()=>show('gameOverScreen'),520);
+  setTimeout(()=>{
+    show('gameOverScreen');
+    // Firebase: submit score
+    if(window._firebaseReady&&window.onGameOverFB)window.onGameOverFB();
+  },500);
 }
 
-// ── LOOP ──
+// ── MAIN LOOP ──
 function loop(ts){
-  if(state==='over') return;
-  const dt=Math.min((ts-lastTime)/16.67,3);lastTime=ts;frame++;bgPhase+=0.007*dt;
-  ctx.clearRect(0,0,W,H);
+  if(state==='over')return;
+  const dt=Math.min((ts-lastTime)/16.67,3);lastTime=ts;frame++;bgHue+=0.4*dt;
+
+  ctx.clearRect(0,0,360,640);
   let sx=0,sy=0;
-  if(shakeT>0){shakeT-=dt;sx=(Math.random()-0.5)*shake;sy=(Math.random()-0.5)*shake;shake*=0.83;if(shake<0.4)shakeT=0;}
+  if(shakeT>0){shakeT-=dt;sx=(Math.random()-0.5)*shake;sy=(Math.random()-0.5)*shake;shake*=0.82;if(shake<0.4)shakeT=0;}
   ctx.save();ctx.translate(sx,sy);
 
-  const cfg=lcfg(level);
-  let c0=cfg.b0,c1=cfg.b1;
-  if(level>=10){const h=Math.floor(bgPhase*60)%360;c0=`hsl(${h},50%,4%)`;c1=`hsl(${(h+140)%360},50%,6%)`;}
-  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,c0);bg.addColorStop(1,c1);
-  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='rgba(255,255,255,0.016)';ctx.lineWidth=1;
-  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-  const gg=ctx.createLinearGradient(0,H-60,0,H);gg.addColorStop(0,'transparent');gg.addColorStop(1,cfg.ac+'22');
-  ctx.fillStyle=gg;ctx.fillRect(0,H-60,W,60);
-  stars.forEach(s=>{s.y+=s.spd*dt;s.tw+=0.04*dt;if(s.y>H)s.y=0;const tw=0.5+0.5*Math.sin(s.tw);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+(s.a*tw)+')';ctx.fill();});
-  ctx.save();ctx.globalAlpha=0.03;ctx.font='bold 54px Bebas Neue';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(cfg.nm,W/2,H/2+20);ctx.restore();
-  if(frozenT>0){ctx.fillStyle='rgba(136,220,255,0.06)';ctx.fillRect(0,0,W,H);}
+  // ── BACKGROUND — changes every level ──
+  const cfg=getLevelBG(level);
+  if(cfg.h1===null){
+    // XAOS: hue shifting
+    const h1=`hsl(${bgHue%360},55%,4%)`;
+    const h2=`hsl(${(bgHue+130)%360},55%,7%)`;
+    const bg=ctx.createLinearGradient(0,0,0,640);bg.addColorStop(0,h1);bg.addColorStop(1,h2);
+    ctx.fillStyle=bg;ctx.fillRect(0,0,360,640);
+  }else{
+    const bg=ctx.createLinearGradient(0,0,0,640);bg.addColorStop(0,cfg.h1);bg.addColorStop(1,cfg.h2);
+    ctx.fillStyle=bg;ctx.fillRect(0,0,360,640);
+  }
+
+  // Grid lines
+  ctx.strokeStyle='rgba(255,255,255,0.015)';ctx.lineWidth=1;
+  for(let x=0;x<=360;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,640);ctx.stroke();}
+  for(let y=0;y<=640;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(360,y);ctx.stroke();}
+
+  // Ground glow
+  const gg=ctx.createLinearGradient(0,580,0,640);gg.addColorStop(0,'transparent');gg.addColorStop(1,cfg.ac+'28');
+  ctx.fillStyle=gg;ctx.fillRect(0,580,360,60);
+
+  // Stars
+  stars.forEach(s=>{s.y+=s.spd*dt;s.tw+=0.04*dt;if(s.y>640){s.y=0;s.x=Math.random()*360;}
+    const tw=0.5+0.5*Math.sin(s.tw);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+(s.a*tw)+')';ctx.fill();});
+
+  // Level watermark
+  ctx.save();ctx.globalAlpha=0.035;ctx.font='bold 56px Bebas Neue';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(cfg.name,180,330);ctx.restore();
+
+  // Frozen tint
+  if(frozenT>0){ctx.fillStyle='rgba(136,220,255,0.07)';ctx.fillRect(0,0,360,640);}
 
   if(state!=='playing'){ctx.restore();rafId=requestAnimationFrame(loop);return;}
 
+  // ── LEVEL UP ──
   const nl=1+Math.floor(score/25);
-  if(nl!==level){level=nl;document.getElementById('levelBadge').textContent='LVL '+level;const nc=lcfg(level);float2(W/2-50,H/2-44,'⬆️ '+nc.nm,nc.ac,20);flash(nc.ac+'28');shake=8;shakeT=24;}
+  if(nl!==level&&nl<=12){
+    level=nl;
+    setText('levelBadge','LVL '+level);
+    const nc=getLevelBG(level);
+    float2(130,280,'⬆️ LVL '+level+'  '+nc.name,nc.ac,18);
+    flash(nc.ac+'22');shake=8;shakeT=22;
+    if(navigator.vibrate)navigator.vibrate(55);
+  }
 
-  if(frozenT>0) frozenT-=dt;
+  // Timers
+  if(frozenT>0)frozenT-=dt;
   if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0){combo=0;updCombo();}}
   if(inv){invT-=dt;if(invT<=0)inv=false;}
 
-  const sr=Math.max(10,42-level*3.0);
-  if(frame%Math.round(sr)===0) spawnBall();
-  if(frame%480===0&&Math.random()<0.35) spawnDrop();
+  // Spawn balls
+  const sr=Math.max(10,42-level*3);
+  if(frame%Math.round(sr)===0)spawnBall();
+  // Drops: very rare — every 600 frames, 25% chance
+  if(frame%600===0&&Math.random()<0.25)spawnDrop();
 
-  player.x+=(player.tx-player.x)*0.18*dt*3;
-  player.x=Math.max(player.r,Math.min(W-player.r,player.x));
+  // ── PLAYER ──
+  player.x+=(player.tx-player.x)*0.19*dt*3;
+  player.x=Math.max(player.r,Math.min(360-player.r,player.x));
   player.trail.push({x:player.x,y:player.y});
-  if(player.trail.length>18) player.trail.shift();
-  player.trail.forEach((tr,i)=>{ctx.beginPath();ctx.arc(tr.x,tr.y,player.r*(i/player.trail.length)*0.62,0,Math.PI*2);ctx.fillStyle='rgba(100,155,255,'+(i/player.trail.length*0.24)+')';ctx.fill();});
+  if(player.trail.length>16)player.trail.shift();
+  player.trail.forEach((tr,i)=>{ctx.beginPath();ctx.arc(tr.x,tr.y,player.r*(i/player.trail.length)*0.58,0,Math.PI*2);ctx.fillStyle='rgba(100,155,255,'+(i/player.trail.length*0.22)+')';ctx.fill();});
 
   if(!inv||Math.floor(frame/4)%2===0){
     if(inv){ctx.beginPath();ctx.arc(player.x,player.y,player.r+10,0,Math.PI*2);ctx.strokeStyle='rgba(68,153,255,0.5)';ctx.lineWidth=2.5;ctx.shadowBlur=16;ctx.shadowColor='#4499ff';ctx.stroke();ctx.shadowBlur=0;}
     const pg=ctx.createRadialGradient(player.x-5,player.y-6,2,player.x,player.y,player.r);
     pg.addColorStop(0,'#fff');pg.addColorStop(0.4,'#aaccff');pg.addColorStop(1,'#4455ff');
     ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);
-    ctx.fillStyle=pg;ctx.shadowBlur=26;ctx.shadowColor='#7788ff';ctx.fill();ctx.shadowBlur=0;
-    ctx.beginPath();ctx.arc(player.x-5,player.y-6,4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.38)';ctx.fill();
-    if(selWeapon){ctx.font='14px serif';ctx.textAlign='center';ctx.fillText(WPNS[selWeapon].e,player.x,player.y-player.r-5);}
-  }
-  if(selWeapon==='rocket'){
-    ctx.strokeStyle='rgba(255,85,0,0.35)';ctx.lineWidth=1;ctx.setLineDash([5,7]);
-    ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(rocketAimX,rocketAimY);ctx.stroke();ctx.setLineDash([]);
-    ctx.beginPath();ctx.arc(rocketAimX,rocketAimY,11,0,Math.PI*2);ctx.strokeStyle='rgba(255,85,0,0.45)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=pg;ctx.shadowBlur=24;ctx.shadowColor='#7788ff';ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(player.x-5,player.y-6,4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.36)';ctx.fill();
+    if(selWeapon){ctx.font='13px serif';ctx.textAlign='center';ctx.fillText(WPNS[selWeapon].e,player.x,player.y-player.r-4);}
   }
 
+  // Rocket aim
+  if(selWeapon==='rocket'){
+    ctx.strokeStyle='rgba(255,85,0,0.3)';ctx.lineWidth=1;ctx.setLineDash([5,6]);
+    ctx.beginPath();ctx.moveTo(player.x,player.y);ctx.lineTo(rocketAimX,rocketAimY);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(rocketAimX,rocketAimY,10,0,Math.PI*2);ctx.strokeStyle='rgba(255,85,0,0.4)';ctx.lineWidth=1.5;ctx.stroke();
+  }
+
+  // ── DROPS ──
   drops=drops.filter(d=>{
-    d.y+=d.spd*dt;d.age+=dt;d.bob+=0.08*dt;const by=d.y+Math.sin(d.bob)*4;
-    ctx.beginPath();ctx.arc(d.x,by,d.r+3+Math.sin(d.bob)*2,0,Math.PI*2);ctx.strokeStyle=d.c+'55';ctx.lineWidth=1.5;ctx.shadowBlur=12;ctx.shadowColor=d.c;ctx.stroke();ctx.shadowBlur=0;
-    ctx.beginPath();ctx.arc(d.x,by,d.r,0,Math.PI*2);ctx.fillStyle=d.c+'33';ctx.strokeStyle=d.c;ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
-    ctx.font='13px serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(d.e,d.x,by+5);
-    const dx=d.x-player.x,dy2=by-player.y;if(Math.sqrt(dx*dx+dy2*dy2)<d.r+player.r){collectDrop(d);return false;}
-    return d.y<H+30;
+    d.y+=d.spd*dt;d.age+=dt;d.bob+=0.08*dt;const by=d.y+Math.sin(d.bob)*3.5;
+    ctx.beginPath();ctx.arc(d.x,by,d.r+2+Math.sin(d.bob)*1.5,0,Math.PI*2);ctx.strokeStyle=d.c+'50';ctx.lineWidth=1.5;ctx.shadowBlur=10;ctx.shadowColor=d.c;ctx.stroke();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(d.x,by,d.r,0,Math.PI*2);ctx.fillStyle=d.c+'30';ctx.strokeStyle=d.c;ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
+    ctx.font='12px serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(d.e,d.x,by+4);
+    const dx=d.x-player.x,dy2=by-player.y;
+    if(Math.sqrt(dx*dx+dy2*dy2)<d.r+player.r){collectDrop(d);return false;}
+    return d.y<680;
   });
 
+  // ── PROJECTILES ──
   projs=projs.filter(p=>{
-    if(p.tp==='laser'){p.life-=dt;ctx.beginPath();ctx.moveTo(p.x,0);ctx.lineTo(p.x,H);ctx.strokeStyle=p.c;ctx.lineWidth=2.5+Math.sin(p.life*0.4)*1.2;ctx.shadowBlur=22;ctx.shadowColor=p.c;ctx.stroke();ctx.shadowBlur=0;return p.life>0;}
-    if(p.tp==='bullet'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.shadowBlur=10;ctx.shadowColor=p.c;ctx.fill();ctx.shadowBlur=0;
+    if(p.tp==='laser'){p.life-=dt;ctx.beginPath();ctx.moveTo(p.x,0);ctx.lineTo(p.x,640);ctx.strokeStyle=p.c;ctx.lineWidth=2.5+Math.sin(p.life*0.4)*1;ctx.shadowBlur=20;ctx.shadowColor=p.c;ctx.stroke();ctx.shadowBlur=0;return p.life>0;}
+    if(p.tp==='bullet'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.shadowBlur=9;ctx.shadowColor=p.c;ctx.fill();ctx.shadowBlur=0;
       balls=balls.filter(b=>{const dx=b.x-p.x,dy=b.y-p.y;if(Math.sqrt(dx*dx+dy*dy)<b.r+p.r){spawnParts(b.x,b.y,b.c,8);score+=b.pts;updScore();if(b.split)splitBall(b);return false;}return true;});
       return p.life>0&&p.y>-20;}
     if(p.tp==='rocket'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
-      if(frame%2===0) parts.push({x:p.x,y:p.y,vx:(Math.random()-0.5)*1.5,vy:(Math.random()-0.5)*1.5,r:3,c:'#ff6600',life:1,dec:0.09});
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang+Math.PI/2);ctx.font='18px serif';ctx.textAlign='center';ctx.fillText('🚀',0,7);ctx.restore();
+      if(frame%2===0)parts.push({x:p.x,y:p.y,vx:(Math.random()-0.5)*1.5,vy:(Math.random()-0.5)*1.5,r:3,c:'#ff6600',life:1,dec:0.09});
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang+Math.PI/2);ctx.font='17px serif';ctx.textAlign='center';ctx.fillText('🚀',0,6);ctx.restore();
       let hit=false;
       balls=balls.filter(b=>{const dx=b.x-p.x,dy=b.y-p.y;if(Math.sqrt(dx*dx+dy*dy)<b.r+p.er*0.3){spawnParts(b.x,b.y,b.c,8);score+=b.pts;updScore();hit=true;return false;}return true;});
-      if(hit||p.life<=0||p.y<-30||p.y>H+20||p.x<-20||p.x>W+20){
+      if(hit||p.life<=0||p.y<-30||p.y>660||p.x<-20||p.x>380){
         addExp(p.x,p.y,'#ff5500',p.er);spawnParts(p.x,p.y,'#ff5500',22);
         balls=balls.filter(b=>{const dx=b.x-p.x,dy=b.y-p.y;if(Math.sqrt(dx*dx+dy*dy)<p.er){spawnParts(b.x,b.y,b.c,6);score+=b.pts;updScore();return false;}return true;});
-        return false;
-      }return true;}
+        return false;}return true;}
     return false;
   });
 
+  // Explosions
   exps=exps.filter(e=>{e.life-=0.044*dt;const r=e.mr*(1-e.life);const eg=ctx.createRadialGradient(e.x,e.y,0,e.x,e.y,r);eg.addColorStop(0,e.c+'bb');eg.addColorStop(1,e.c+'00');ctx.beginPath();ctx.arc(e.x,e.y,r,0,Math.PI*2);ctx.fillStyle=eg;ctx.fill();return e.life>0;});
 
+  // ── BALLS ──
   const fz=frozenT>0;const nb=[];
   for(const b of balls){
-    if(!fz){b.y+=b.spd*dt;b.age+=dt;if(b.wb!==undefined)b.x+=Math.sin(b.age*0.1+b.wb)*(b.wa||0);if(b.zz){b.x+=b.zzd*b.zzs*dt;if(b.x<b.r||b.x>W-b.r)b.zzd*=-1;}if(b.homing){const hd=player.x-b.x;b.vx+=(hd>0?1:-1)*0.34*dt;b.vx=Math.max(-5,Math.min(5,b.vx));b.x+=b.vx*dt;}b.x=Math.max(b.r,Math.min(W-b.r,b.x));}
+    if(!fz){b.y+=b.spd*dt;b.age+=dt;if(b.wb!==undefined)b.x+=Math.sin(b.age*0.1+b.wb)*(b.wa||0);if(b.zz){b.x+=b.zzd*b.zzs*dt;if(b.x<b.r||b.x>360-b.r)b.zzd*=-1;}if(b.homing){const hd=player.x-b.x;b.vx+=(hd>0?1:-1)*0.33*dt;b.vx=Math.max(-5,Math.min(5,b.vx));b.x+=b.vx*dt;}b.x=Math.max(b.r,Math.min(360-b.r,b.x));}
     const bc=fz?'#88ddff':b.c;const bg2=ctx.createRadialGradient(b.x-3,b.y-4,1,b.x,b.y,b.r);bg2.addColorStop(0,'#fff');bg2.addColorStop(0.32,bc);bg2.addColorStop(1,bc+'44');
-    ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle=bg2;ctx.shadowBlur=b.giant?16:6;ctx.shadowColor=bc;ctx.fill();ctx.shadowBlur=0;
-    if(fz){ctx.strokeStyle='rgba(136,220,255,0.38)';ctx.lineWidth=1.5;ctx.stroke();}
-    if(b.homing){ctx.strokeStyle=bc+'55';ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(b.x,b.y+b.r);ctx.lineTo(player.x,player.y);ctx.stroke();ctx.setLineDash([]);}
-    if(!fz&&!inv){const dx=b.x-player.x,dy=b.y-player.y;if(Math.sqrt(dx*dx+dy*dy)<b.r+player.r-4){spawnParts(b.x,b.y,b.c,14);lives--;updateLives();inv=true;invT=105;combo=0;updCombo();shake=14;shakeT=32;if(navigator.vibrate)navigator.vibrate([90,40,90]);const h=document.getElementById('h'+(lives+1));if(h){h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),400);}if(lives<=0){gameOver();ctx.restore();return;}continue;}}
-    if(!b.done&&b.y>player.y+30){b.done=true;const earned=b.pts*(combo>=5?2:1);score+=earned;combo++;comboTimer=145;updCombo();updScore();spawnParts(b.x,H-45,b.c,3);if(earned>=4)float2(b.x,b.y,'+'+(earned)+'✨','#ffcc00');else if(combo>=5)float2(b.x,b.y,'🔥 x'+combo,'#ff8800');if(Math.random()<0.1){coins++;save();}streak++;if(streak>=streakMax){streak=0;streakMax=Math.max(4,streakMax-1);spawnDrop();float2(W/2-40,H/2-32,'⚡ STREAK!','#ffcc00',20);}document.getElementById('streakFill').style.width=Math.min(streak/streakMax*100,100)+'%';}
-    if(b.y<H+42) nb.push(b);
+    ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle=bg2;ctx.shadowBlur=b.giant?14:5;ctx.shadowColor=bc;ctx.fill();ctx.shadowBlur=0;
+    if(fz){ctx.strokeStyle='rgba(136,220,255,0.35)';ctx.lineWidth=1.5;ctx.stroke();}
+    if(b.homing){ctx.strokeStyle=bc+'50';ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(b.x,b.y+b.r);ctx.lineTo(player.x,player.y);ctx.stroke();ctx.setLineDash([]);}
+
+    // Collision
+    if(!fz&&!inv){const dx=b.x-player.x,dy=b.y-player.y;
+      if(Math.sqrt(dx*dx+dy*dy)<b.r+player.r-4){
+        spawnParts(b.x,b.y,b.c,14);lives--;updateLives();
+        inv=true;invT=100;combo=0;updCombo();shake=13;shakeT=30;
+        if(navigator.vibrate)navigator.vibrate([85,40,85]);
+        const h=document.getElementById('h'+(lives+1));if(h){h.classList.add('pop');setTimeout(()=>h.classList.remove('pop'),400);}
+        if(lives<=0){gameOver();ctx.restore();return;}
+        continue;
+      }
+    }
+    // Dodged
+    if(!b.done&&b.y>player.y+30){
+      b.done=true;const earned=b.pts*(combo>=5?2:1);
+      score+=earned;combo++;comboTimer=142;updCombo();updScore();
+      spawnParts(b.x,620,b.c,3);
+      if(earned>=4)float2(b.x,b.y,'+'+(earned)+'✨','#ffcc00');
+      else if(combo>=5)float2(b.x,b.y,'🔥x'+combo,'#ff8800');
+      if(Math.random()<0.08){coins++;saveAll();}
+      streak++;
+      if(streak>=streakMax){streak=0;streakMax=Math.max(5,streakMax-1);spawnDrop();float2(130,280,'⚡ STREAK!','#ffcc00',19);}
+      document.getElementById('streakFill').style.width=Math.min(streak/streakMax*100,100)+'%';
+    }
+    if(b.y<680)nb.push(b);
   }
   balls=nb;
 
+  // Particles
   const np=[];
-  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=0.12*dt;p.life-=p.dec*dt;if(p.life>0){ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fillStyle=p.c+Math.floor(p.life*255).toString(16).padStart(2,'0');ctx.fill();np.push(p);}}
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=0.11*dt;p.life-=p.dec*dt;if(p.life>0){ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);ctx.fillStyle=p.c+Math.floor(p.life*255).toString(16).padStart(2,'0');ctx.fill();np.push(p);}}
   parts=np;
+
   ctx.restore();
   rafId=requestAnimationFrame(loop);
 }
 
-function splitBall(b){for(let i=0;i<2;i++) balls.push({x:b.x+(i?14:-14),y:b.y,r:Math.round(b.r*0.55),spd:b.spd*1.35,c:'#ffaa00',pts:1,wb:0,wa:0,age:0,done:false});}
+function splitBall(b){for(let i=0;i<2;i++)balls.push({x:b.x+(i?12:-12),y:b.y,r:Math.round(b.r*0.55),spd:b.spd*1.3,c:'#ffaa00',pts:1,wb:0,wa:0,age:0,done:false});}
 
 // ── CONTROLS ──
 canvas.addEventListener('mousemove',e=>{
-  const r=canvas.getBoundingClientRect();const mx=(e.clientX-r.left)*(W/r.width),my=(e.clientY-r.top)*(H/r.height);
-  if(state==='playing') player.tx=mx;rocketAimX=mx;rocketAimY=my;
+  const r=canvas.getBoundingClientRect();const sc=360/r.width;
+  const mx=(e.clientX-r.left)*sc,my=(e.clientY-r.top)*sc;
+  if(state==='playing')player.tx=mx;rocketAimX=mx;rocketAimY=my;
 });
 canvas.addEventListener('touchmove',e=>{
   e.preventDefault();
-  const r=canvas.getBoundingClientRect();const tx=(e.touches[0].clientX-r.left)*(W/r.width),ty=(e.touches[0].clientY-r.top)*(H/r.height);
-  if(state==='playing') player.tx=tx;rocketAimX=tx;rocketAimY=ty;
+  const r=canvas.getBoundingClientRect();const sc=360/r.width;
+  const tx=(e.touches[0].clientX-r.left)*sc,ty=(e.touches[0].clientY-r.top)*sc;
+  if(state==='playing')player.tx=tx;rocketAimX=tx;rocketAimY=ty;
 },{passive:false});
-canvas.addEventListener('click',e=>{if(state!=='playing'||!selWeapon) return;const r=canvas.getBoundingClientRect();fire((e.clientX-r.left)*(W/r.width),(e.clientY-r.top)*(H/r.height));});
-canvas.addEventListener('touchend',e=>{if(state!=='playing'||!selWeapon) return;const r=canvas.getBoundingClientRect();const t2=e.changedTouches[0];fire((t2.clientX-r.left)*(W/r.width),(t2.clientY-r.top)*(H/r.height));},{passive:true});
+canvas.addEventListener('click',e=>{
+  if(state!=='playing'||!selWeapon)return;
+  const r=canvas.getBoundingClientRect();const sc=360/r.width;
+  fire((e.clientX-r.left)*sc,(e.clientY-r.top)*sc);
+});
+canvas.addEventListener('touchend',e=>{
+  if(state!=='playing'||!selWeapon)return;
+  const r=canvas.getBoundingClientRect();const sc=360/r.width;
+  const t=e.changedTouches[0];
+  fire((t.clientX-r.left)*sc,(t.clientY-r.top)*sc);
+},{passive:true});
 
 // ── INIT ──
 applyLang();rui();
